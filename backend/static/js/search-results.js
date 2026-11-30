@@ -1,37 +1,60 @@
 var FORM = document.getElementById('audit-search-form');
 const pagination_links = document.querySelectorAll('[aria-label^="Page"]');
 const next_page_link = document.querySelectorAll('[aria-label="Next page"]');
-const search_submit_buttons = document.querySelectorAll('[type="submit"]');
+const search_submit_buttons = document.querySelectorAll(
+  '#audit-search-form input[type="submit"]'
+);
 const previous_page_link = document.querySelectorAll(
   '[aria-label="Previous page"]'
 );
 const loader = document.getElementById(`loader`);
 const search_arrow = document.getElementById(`search_arrow`);
-
+let isPaginationSubmitting = false;
+let isSearchSubmitting = false;
 /**
  * Attach event handlers for the pagination buttons. On click, set the appropriate form inputs and submit it for a reload.
  */
 function attachEventHandlersPagination() {
+  function submitPagination(page) {
+    if (isPaginationSubmitting) return;
+
+    isPaginationSubmitting = true;
+    FORM.elements['page'].value = page;
+
+    const allPaginationLinks = [
+      ...pagination_links,
+      ...next_page_link,
+      ...previous_page_link,
+    ];
+
+    allPaginationLinks.forEach((link) => {
+      link.setAttribute('aria-disabled', 'true');
+      link.style.pointerEvents = 'none';
+      link.style.opacity = '0.5';
+      link.style.cursor = 'not-allowed';
+    });
+
+    FORM.submit();
+  }
+
   pagination_links.forEach((link) => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      FORM.elements['page'].value = link.textContent;
-      FORM.submit();
+      submitPagination(link.textContent);
     });
   });
 
   if (next_page_link[0]) {
     next_page_link[0].addEventListener('click', (e) => {
       e.preventDefault();
-      FORM.elements['page'].value = parseInt(FORM.elements['page'].value) + 1;
-      FORM.submit();
+      submitPagination(parseInt(FORM.elements['page'].value, 10) + 1);
     });
   }
+
   if (previous_page_link[0]) {
     previous_page_link[0].addEventListener('click', (e) => {
       e.preventDefault();
-      FORM.elements['page'].value = parseInt(FORM.elements['page'].value) - 1;
-      FORM.submit();
+      submitPagination(parseInt(FORM.elements['page'].value, 10) - 1);
     });
   }
 }
@@ -96,7 +119,7 @@ function resetCogOver() {
   var default_cog_over_option = document.getElementById(
     'cog_or_oversight--either'
   );
-  var cog_over_agency_number = document.getElementById('agency-name');
+  var cog_over_agency_number = document.getElementById('cog-over-number');
   if (default_cog_over_option) {
     default_cog_over_option.selected = true;
     cog_over_agency_number.value = '';
@@ -148,22 +171,24 @@ function attachEventHandlersSorting() {
 }
 
 /**
- * Attach event listeners for form submission.
- * On clicking "Search", disable both search buttons and show the loader instead of the arrow image, then submit.
+ * Attach event listeners to search buttons.
+ * Disable both search buttons and show the loader while searching.
  */
 function attachEventHandlersSubmission() {
   search_submit_buttons.forEach((button) => {
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
 
-    // The first search button is always for searching all of fac.gov, we want to ignore that one hence skipping.
-    if (button.id  === 'fac-search') return;
-
-    button.addEventListener('click', () => {
-      // The arrow won't be there if results were previously populated
+      if (isSearchSubmitting) return;
+      isSearchSubmitting = true;
+      
       if (search_arrow) {
         search_arrow.hidden = true;
       }
 
-      loader.hidden = false;
+      if (loader) {
+        loader.hidden = false;
+      }
 
       search_submit_buttons.forEach((btn) => {
         btn.disabled = true;
