@@ -381,13 +381,17 @@ class SearchGeneralTests(TestCase):
             baker.make(General, is_public=True, entity_type=entity_type)
 
         # Searching for one type yields one result with the correct field
-        results = search_general(General, "general", {"entity_types": [entity_types[0]]})
+        results = search_general(
+            General, "general", {"entity_types": [entity_types[0]]}
+        )
 
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0].get("entity_type"), entity_types[0])
 
         # Searching for several types yields the same number of results
-        results = search_general(General, "general", {"entity_types": entity_types[2:4]})
+        results = search_general(
+            General, "general", {"entity_types": entity_types[2:4]}
+        )
 
         self.assertEqual(len(results), 2)
 
