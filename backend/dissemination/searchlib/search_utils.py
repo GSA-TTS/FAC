@@ -1,9 +1,6 @@
 import logging
 import textwrap
 
-import time
-from math import ceil
-
 import newrelic.agent
 
 from config.settings import AGENCY_NAMES
