@@ -1,14 +1,10 @@
 import logging
 import textwrap
 
-import time
-from math import ceil
-
 import newrelic.agent
 
 from config.settings import AGENCY_NAMES
 from dissemination.search import search as search_sac
-from dissemination.searchlib.audit_search import search as search_audit
 
 logger = logging.getLogger(__name__)
 
@@ -136,43 +132,3 @@ def audit_populate_cog_over_name(results):
                 }
             )
     return results
-
-
-# TODO: Update Post SOC Launch -> Pull out the extra search, logging.
-def _compare_searches(request, search_parameters):
-    audit_t0 = time.time()
-    audit_results = search_audit(search_parameters)
-    audit_count = audit_results.count()
-    audit_t1 = time.time()
-
-    sac_t0 = time.time()
-    sac_results = search_sac(request, search_parameters)
-    sac_results_count = sac_results.count()
-    sca_t1 = time.time()
-
-    audit_duration = int(ceil((audit_t1 - audit_t0) * 1000))
-    sac_duration = int(ceil((sca_t1 - sac_t0) * 1000))
-
-    logger.info("=========== SOT Search Data ======================")
-    logger.info(f"Audit Count: {audit_count} Duration: {audit_duration} ms")
-    logger.info(f"SAC Count: {sac_results_count} Duration: {sac_duration} ms")
-    # Only log the query if mismatched
-    if audit_count != sac_results_count:
-        logger.error("!!!!!!! Search Mismatch !!!!!!!")
-        logger.info(f"Audit Query: {audit_results.query}")
-        logger.info(f"SAC Query: {sac_results.query}")
-    logger.info("===================================================")
-
-    mismatch = 0 if audit_count == sac_results_count else 1
-
-    metrics = _generate_metrics(audit_duration, sac_duration, mismatch)
-    newrelic.agent.record_custom_metrics(metrics)
-
-    return audit_results
-
-
-def _generate_metrics(audit_duration, sac_duration, mismatch):
-    yield "Custom/Search/AuditSearchDuration", audit_duration
-    yield "Custom/Search/AuditSearchDuration", sac_duration
-    yield "Custom/Search/Mismatch", mismatch
-    yield "Custom/Search/PerformanceDelta", sac_duration - audit_duration
