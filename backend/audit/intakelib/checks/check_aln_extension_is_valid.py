@@ -1,0 +1,43 @@
+import logging
+import re
+
+from django.conf import settings
+from audit.intakelib.intermediate_representation import (
+    get_range_values_by_name,
+    get_range_by_name,
+)
+from audit.intakelib.common import get_message, build_cell_error_tuple
+
+logger = logging.getLogger(__name__)
+
+HHS_AGENCY_NUMBER = "93"
+
+
+def aln_extension_is_valid(ir):
+    prefixes = get_range_by_name(ir, "federal_agency_prefix")["values"]
+    extensions = get_range_values_by_name(ir, "three_digit_extension")
+    errors = []
+    patterns = [
+        settings.REGEX_RD_EXTENSION,
+        settings.REGEX_THREE_DIGIT_EXTENSION,
+        settings.REGEX_U_EXTENSION,
+        rf"^{re.escape(settings.GSA_MIGRATION)}$",
+    ]
+
+    for index, ext in enumerate(extensions):
+        # Valid if it matches any normal patterns
+        if not any(re.match(pattern, str(ext)) for pattern in patterns):
+            # Also valid if it matches the HHS 3-letter pattern
+            if prefixes[index] == HHS_AGENCY_NUMBER and not re.match(
+                settings.REGEX_THREE_LETTER_EXTENSION
+            ):
+                errors.append(
+                    build_cell_error_tuple(
+                        ir,
+                        get_range_by_name(ir, "three_digit_extension"),
+                        index,
+                        get_message("check_aln_three_digit_extension_invalid"),
+                    )
+                )
+
+    return errors
