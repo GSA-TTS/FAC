@@ -1006,7 +1006,7 @@ class SummaryReportDownloadViewTests(TestCase):
         """
         Submitting a form with bad parameters should throw a BadRequest.
         """
-        response = self.anon_client.post(
+        response = self.anon_client.get(
             self._summary_report_url(), {"start_date": "Not a date"}
         )
         self.assertEqual(response.status_code, 400)
@@ -1020,7 +1020,7 @@ class SummaryReportDownloadViewTests(TestCase):
         fed = baker.make(FederalAward, report_id=general)
         bake_unified(general, [fed])
 
-        response = self.anon_client.post(
+        response = self.anon_client.get(
             self._summary_report_url(), {"ueis_and_eins": "NotTheOther1"}
         )
         self.assertEqual(response.status_code, 404)
@@ -1043,7 +1043,7 @@ class SummaryReportDownloadViewTests(TestCase):
         bake_unified(general, [fed])
         baker.make(FindingText, report_id=general)
 
-        response = self.perm_client.post(self._summary_report_url(), {})
+        response = self.perm_client.get(self._summary_report_url(), {})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             response["Content-Type"],
@@ -1072,7 +1072,7 @@ class SummaryReportDownloadViewTests(TestCase):
         bake_unified(general, [fed])
         baker.make(FindingText, report_id=general)
 
-        response = self.anon_client.post(self._summary_report_url(), {})
+        response = self.anon_client.get(self._summary_report_url(), {})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             response["Content-Type"],
@@ -1099,7 +1099,7 @@ class SummaryReportDownloadViewTests(TestCase):
         bake_unified(general, [fed])
         baker.make(FindingText, report_id=general)
 
-        response = self.perm_client.post(self._summary_report_url(), {})
+        response = self.perm_client.get(self._summary_report_url(), {})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             response["Content-Type"],
@@ -1128,7 +1128,7 @@ class SummaryReportDownloadViewTests(TestCase):
         bake_unified(general, [fed])
         baker.make(FindingText, report_id=general)
 
-        response = self.anon_client.post(self._summary_report_url(), {})
+        response = self.anon_client.get(self._summary_report_url(), {})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             response["Content-Type"],
@@ -1155,7 +1155,7 @@ class SummaryReportDownloadViewTests(TestCase):
         fed = baker.make(FederalAward, report_id=general)
         bake_unified(general, [fed])
 
-        response = self.anon_client.post(self._summary_report_url(), {})
+        response = self.anon_client.get(self._summary_report_url(), {})
 
         mock_prepare_workbook_for_download.assert_called_once()
 
@@ -1194,7 +1194,7 @@ class SummaryReportDownloadViewTests(TestCase):
             bake_unified(general, [fed])
 
         with self.settings(SUMMARY_REPORT_DOWNLOAD_LIMIT=2):
-            response = self.anon_client.post(self._summary_report_url(), {})
+            response = self.anon_client.get(self._summary_report_url(), {})
             mock_prepare_workbook_for_download.assert_called_once()
 
             self.assertEqual(response.status_code, 200)
