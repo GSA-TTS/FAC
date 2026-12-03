@@ -191,16 +191,14 @@ class SingleSummaryReportDownloadView(View):
 
 
 class MultipleSummaryReportDownloadView(View):
-    def post(self, request):
+    def get(self, request):
         """
         1. Run a fresh search with the provided search parameters
         2. Get the report_id's from the search
         3. Generate a summary report with the report_ids, which goes into into S3
         4. Redirect to the download url of this new report
         """
-        form = SearchForm(request.POST)
-        # TODO SOT: Enable for testing
-        # use_audit = request.GET.get("beta", "N") == "Y"
+        form = SearchForm(request.GET)
         use_audit = False
 
         try:
@@ -239,14 +237,14 @@ class MultipleSummaryReportDownloadView(View):
 
 
 class FindingsSummaryReportDownloadView(FederalAccessRequiredMixin, View):
-    def post(self, request):
+    def get(self, request):
         """
         1. Run a fresh search with the provided search parameters
         2. Get the report_id's from the search
         3. Generate a summary report with the report_ids, which goes into into S3
         4. Redirect to the download url of this new report
         """
-        form = SearchForm(request.POST)
+        form = SearchForm(request.GET)
 
         try:
             if form.is_valid():
