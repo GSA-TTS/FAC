@@ -160,6 +160,18 @@ local Validations = {
         required: ['additional_award_identification'],
       },
     },
+    {
+      'if': {
+        properties: {
+          three_digit_extension: Types.string { pattern: Base.Const.REGEX_THREE_LETTER_EXTENSION },
+        },
+      },
+      'then': {
+        properties: {
+          federal_agency_prefix: Types.string { const: '93' },
+        },
+      },
+    },
   ],
 };
 

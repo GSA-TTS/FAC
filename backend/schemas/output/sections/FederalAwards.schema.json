@@ -425,6 +425,24 @@
                                     "additional_award_identification"
                                  ]
                               }
+                           },
+                           {
+                              "if": {
+                                 "properties": {
+                                    "three_digit_extension": {
+                                       "pattern": "[A-Za-z]{3}",
+                                       "type": "string"
+                                    }
+                                 }
+                              },
+                              "then": {
+                                 "properties": {
+                                    "federal_agency_prefix": {
+                                       "const": "93",
+                                       "type": "string"
+                                    }
+                                 }
+                              }
                            }
                         ],
                         "properties": {
