@@ -8,7 +8,7 @@
         <div class="usa-checkbox bg-base-lighter">
             <input class="usa-checkbox__input"
                     id="findings-{{ text }}"
-                    name="findings" type="checkbox"
+                    name="finding_types" type="checkbox"
                     value={{ value }}
                     {% if value in form_user_input.finding_types %}checked{% endif %} />
             <label class="usa-checkbox__label" for="findings-{{ text }}">{{ text }}</label>
