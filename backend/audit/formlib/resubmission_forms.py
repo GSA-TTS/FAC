@@ -32,7 +32,7 @@ MATERIAL_CHANGE_CHOICES = [
     ),
     (
         "auditor_professional_requirements",
-        "Audit Performed by an Auditor Not Meeting Professional Requirements",
+        "Audit Performed by an Auditor Not Meeting Applicable Professional Requirements (GAGAS)",
     ),
 ]
 

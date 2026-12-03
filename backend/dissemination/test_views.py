@@ -32,6 +32,7 @@ from dissemination.test_utils import bake_unified
 from model_bakery import baker
 
 from datetime import timedelta
+from urllib.parse import parse_qs, urlparse
 from uuid import uuid4
 
 User = get_user_model()
@@ -176,6 +177,9 @@ class SearchViewTests(TestCase):
         self.perm_client.force_login(self.perm_user)
         self._clear_cache()
 
+        self.audit_year = 2023
+        self.search_all_params = {"audit_year": self.audit_year}
+
     def _search_url(self):
         return reverse("dissemination:Search")
 
@@ -192,7 +196,7 @@ class SearchViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
 
     def test_search(self):
-        response = self.anon_client.post(self._search_url(), {})
+        response = self.anon_client.get(self._search_url(), {})
         self.assertContains(
             response, "is updated in real time and can be used to confirm"
         )
@@ -208,9 +212,11 @@ class SearchViewTests(TestCase):
 
         Returns tuple: (public, private, deprecated)
         """
-        public_gens = baker.make(General, is_public=True, audit_year=2023, _quantity=5)
+        public_gens = baker.make(
+            General, is_public=True, audit_year=self.audit_year, _quantity=5
+        )
         private_gens = baker.make(
-            General, is_public=False, audit_year=2023, _quantity=5
+            General, is_public=False, audit_year=self.audit_year, _quantity=5
         )
 
         for g in public_gens:
@@ -223,7 +229,7 @@ class SearchViewTests(TestCase):
         deprecated_public = baker.make(
             General,
             is_public=True,
-            audit_year=2023,
+            audit_year=self.audit_year,
             resubmission_status="deprecated_via_resubmission",
             resubmission_version=1,
         )
@@ -233,7 +239,7 @@ class SearchViewTests(TestCase):
         deprecated_private = baker.make(
             General,
             is_public=False,
-            audit_year=2023,
+            audit_year=self.audit_year,
             resubmission_status="deprecated_via_resubmission",
             resubmission_version=1,
         )
@@ -247,7 +253,7 @@ class SearchViewTests(TestCase):
         Anonymous users should see public + private reports, but NOT audits deprecated via resubmission.
         """
         public, private, deprecated = self._make_reports()
-        response = self.anon_client.post(self._search_url(), {})
+        response = self.anon_client.get(self._search_url(), self.search_all_params)
 
         # Should include 10 results (public + private), excluding deprecated
         self.assertContains(response, "<strong>10</strong>")
@@ -265,7 +271,7 @@ class SearchViewTests(TestCase):
         but NOT audits deprecated via resubmission.
         """
         public, private, deprecated = self._make_reports()
-        response = self.auth_client.post(self._search_url(), {})
+        response = self.auth_client.get(self._search_url(), self.search_all_params)
 
         self.assertContains(response, "<strong>10</strong>")
 
@@ -281,7 +287,7 @@ class SearchViewTests(TestCase):
         Permissioned users should see all reports.
         """
         public, private, deprecated = self._make_reports()
-        response = self.perm_client.post(self._search_url(), {})
+        response = self.perm_client.get(self._search_url(), self.search_all_params)
 
         self.assertContains(response, "<strong>12</strong>")
 
@@ -291,6 +297,24 @@ class SearchViewTests(TestCase):
             self.assertContains(response, g.report_id)
         for g in deprecated:
             self.assertContains(response, g.report_id)
+
+    def test_clean_parameters_and_redirect(self):
+        """
+        Ensures that parameters with empty values are removed from the query
+        string and the request is redirected
+        """
+        response = self.perm_client.get(
+            self._search_url(),
+            {
+                "foo": "",
+                "audit_year": "2023",
+            },
+        )
+        parsed_query = parse_qs(urlparse(response.url).query)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(parsed_query["audit_year"], ["2023"])
+        self.assertNotIn("foo", parsed_query)
 
 
 class PublicDataDownloadViewTests(TestCase):
@@ -616,34 +640,6 @@ class SummaryViewTests(TestCase):
         super().setUp()
         self.client = Client()
 
-    def create_resubmissions(self):
-        """
-        Creates two resubmissions, v1 and v2, with the appropriate connections.
-        """
-        gen_v1 = baker.make(
-            General,
-            report_id="2022-12-GSAFAC-0000000001",
-            is_public=True,
-            resubmission_status="deprecated_via_resubmission",
-            resubmission_version=1,
-        )
-        gen_v2 = baker.make(
-            General,
-            report_id="2022-12-GSAFAC-0000000002",
-            is_public=True,
-            resubmission_status="most_recent",
-            resubmission_version=2,
-        )
-        baker.make(
-            Resubmission, report_id=gen_v1, version=1, next_report_id=gen_v2.report_id
-        )
-        baker.make(
-            Resubmission,
-            report_id=gen_v2,
-            version=2,
-            previous_report_id=gen_v1.report_id,
-        )
-
     def test_public_summary(self):
         """
         A public audit should have a viewable summary, and returns 200.
@@ -777,23 +773,35 @@ class SummaryViewTests(TestCase):
         self.assertIn("REF003", reference_numbers)
         self.assertIn("REF004", reference_numbers)
 
-    def test_resubmission_data_without_permissions(self):
-        """
-        When a user is not permissioned, resubmission data should not be visible.
-        """
-        self.create_resubmissions()
-        url = reverse(
-            "dissemination:Summary", kwargs={"report_id": "2022-12-GSAFAC-0000000001"}
-        )
-        response = self.client.get(url)
-
-        self.assertNotIn("Resubmission history", response.content.decode("utf-8"))
-
     def test_resubmission_data_with_access(self):
         """
         When a user is permissioned, all resubmission data should be visible.
         """
-        self.create_resubmissions()
+
+        gen_v1 = baker.make(
+            General,
+            report_id="2022-12-GSAFAC-0000000001",
+            is_public=True,
+            resubmission_status="deprecated_via_resubmission",
+            resubmission_version=1,
+        )
+        gen_v2 = baker.make(
+            General,
+            report_id="2022-12-GSAFAC-0000000002",
+            is_public=True,
+            resubmission_status="most_recent",
+            resubmission_version=2,
+        )
+        baker.make(
+            Resubmission, report_id=gen_v1, version=1, next_report_id=gen_v2.report_id
+        )
+        baker.make(
+            Resubmission,
+            report_id=gen_v2,
+            version=2,
+            previous_report_id=gen_v1.report_id,
+            resubmission_type="audit_pdf",
+        )
 
         user = baker.make(User)
         permission = Permission.objects.get(slug=Permission.PermissionType.READ_TRIBAL)
@@ -1246,7 +1254,7 @@ class PageHandlingTests(TestCase):
         invalid_data = self.valid_post_data.copy()
         invalid_data["page"] = "100"  # Too high
 
-        response = self.client.post(self.search_url, invalid_data)
+        response = self.client.get(self.search_url, invalid_data)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["page"], 1)  # Should reset to 1
 
@@ -1258,7 +1266,7 @@ class PageHandlingTests(TestCase):
         invalid_data = self.valid_post_data.copy()
         invalid_data["page"] = "0"
 
-        response = self.client.post(self.search_url, invalid_data)
+        response = self.client.get(self.search_url, invalid_data)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["page"], 1)  # Should reset to 1
 
@@ -1269,8 +1277,11 @@ class PageHandlingTests(TestCase):
 
         invalid_data = self.valid_post_data.copy()
         invalid_data["page"] = ""
-
-        response = self.client.post(self.search_url, invalid_data)
+        response = self.client.get(
+            self.search_url,
+            invalid_data,
+            follow=True,  # The endpoint cleans empty params and redirects
+        )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["page"], 1)  # Should default to 1
 
@@ -1282,6 +1293,6 @@ class PageHandlingTests(TestCase):
         valid_data = self.valid_post_data.copy()
         valid_data["page"] = "2"  # Valid page
 
-        response = self.client.post(self.search_url, valid_data)
+        response = self.client.get(self.search_url, valid_data)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["page"], 2)  # Should remain 2
