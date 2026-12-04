@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 HHS_AGENCY_NUMBER = "93"
 
 
-def check_aln_extension(ir):
+def check_aln_extensions(ir):
     prefixes = get_range_values_by_name(ir, "federal_agency_prefix")
     extensions = get_range_values_by_name(ir, "three_digit_extension")
     errors = []

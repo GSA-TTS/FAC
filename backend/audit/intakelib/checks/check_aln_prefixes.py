@@ -11,7 +11,7 @@ from ..common import get_message, build_cell_error_tuple
 logger = logging.getLogger(__name__)
 
 
-def check_aln_prefix(ir):
+def check_aln_prefixes(ir):
     prefixes = get_range_by_name(ir, "federal_agency_prefix")
     errors = []
 
