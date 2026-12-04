@@ -1,5 +1,12 @@
 locals {
   postgrest_name = "postgrest"
+
+  # Used also in "logreview.tf" for some dashboards.
+  dev     = var.cf_space.name == "dev" ? "fac-dev.app.cloud.gov" : ""
+  preview = var.cf_space.name == "preview" ? "fac-preview.app.cloud.gov" : ""
+  staging = var.cf_space.name == "staging" ? "fac-staging.app.cloud.gov" : ""
+  prod    = var.cf_space.name == "production" ? "app.fac.gov" : ""
+  app_url = coalesce(local.dev, local.preview, local.staging, local.prod)
 }
 
 resource "cloudfoundry_route" "postgrest" {
@@ -45,6 +52,7 @@ resource "cloudfoundry_app" "postgrest" {
     PGRST_DB_ANON_ROLE : "anon"
     PGRST_JWT_SECRET : var.pgrst_jwt_secret
     PGRST_DB_MAX_ROWS : 20000
+    PGRST_APP_SETTINGS_APP_URL : local.app_url
   }
   service_bindings = [{ service_instance = module.cg-logshipper.syslog_drain_name }]
   depends_on       = [module.cg-logshipper]

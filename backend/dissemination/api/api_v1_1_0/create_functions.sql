@@ -53,7 +53,7 @@ BEGIN
     RAISE INFO 'api_v1_1_0 has_tribal % %', uuid_header, key_exists;
     RETURN key_exists;
 END;
-$has_tribal_data_access$ LANGUAGE plpgsql;
+$has_tribal_data_access$ LANGUAGE plpgsql STABLE;
 
 CREATE OR REPLACE FUNCTION api_v1_1_0_functions.is_public_audit_or_authorized_user(is_public BOOLEAN)
 RETURNS BOOLEAN AS $$
@@ -79,50 +79,33 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql STABLE;
 
+
+-- In some environments the DB is a read-replica, so the write logic now lives in the Django view api.views.RequestFileAccessView.
+-- Here we just redirect to that view, bringing along the JSON content that's needed for the view.
+-- It's safe to remove this function in the future if users move to the Django URL directly.
 CREATE OR REPLACE FUNCTION api_v1_1_0.request_file_access(
     report_id TEXT
 ) RETURNS JSON LANGUAGE plpgsql AS
 $$
 DECLARE
-    v_uuid_header TEXT;
-    v_access_uuid VARCHAR(200);
-    v_key_exists BOOLEAN;
-    v_key_added_date DATE;
+    -- Env var PGRST_APP_SETTINGS_APP_URL
+    v_app_url TEXT := current_setting('app.settings.app_url', true);
+    v_url TEXT;
 BEGIN
-
-    SELECT api_v1_1_0_functions.get_api_key_uuid() INTO v_uuid_header;
-
-    -- Check if the provided API key exists in public.dissemination_TribalApiAccessKeyIds
-    SELECT
-        EXISTS(
-            SELECT 1
-            FROM public.dissemination_TribalApiAccessKeyIds
-            WHERE key_id = v_uuid_header
-        ) INTO v_key_exists;
-
-
-    -- Get the added date of the key from public.dissemination_TribalApiAccessKeyIds
-    SELECT date_added
-    INTO v_key_added_date
-    FROM public.dissemination_TribalApiAccessKeyIds
-    WHERE key_id = v_uuid_header;
-
-
-    -- Check if the key is less than 6 months old
-    IF v_uuid_header IS NOT NULL AND v_key_exists AND v_key_added_date >= CURRENT_DATE - INTERVAL '6 months' THEN
-        -- Generate UUID (using PostgreSQL's gen_random_uuid function)
-        SELECT gen_random_uuid() INTO v_access_uuid;
-
-        -- Inserting data into the one_time_access table
-        INSERT INTO public.dissemination_onetimeaccess (uuid, api_key_id, timestamp, report_id)
-        VALUES (v_access_uuid::UUID, v_uuid_header, CURRENT_TIMESTAMP, report_id);
-
-        -- Return the UUID to the user
-        RETURN json_build_object('access_uuid', v_access_uuid);
-    ELSE
-        -- Return an error for unauthorized access
-        RETURN json_build_object('error', 'Unauthorized access or key older than 6 months')::JSON;
+    IF v_app_url IS NULL OR v_app_url = '' THEN
+        RAISE EXCEPTION 'app.settings.app_url is not configured';
     END IF;
+
+    -- This path will have to change if the Django view moves. So it goes when pointing to an outside app.
+    v_url := rtrim(v_app_url, '/') || '/api/request_file_access';
+
+    PERFORM set_config('response.status', '307', true);
+    PERFORM set_config(
+        'response.headers',
+        json_build_array(json_build_object('Location', v_url))::text,
+        true
+    );
+    RETURN json_build_object('redirect', v_url);
 END;
 $$;
 

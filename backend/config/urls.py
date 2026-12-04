@@ -37,6 +37,11 @@ urlpatterns = [
     ),
     path("api/sac/auditee", views.AuditeeInfoView.as_view(), name="api-auditee-info"),
     path(
+        "api/request_file_access",
+        views.RequestFileAccessView.as_view(),
+        name="api-request-file-access",
+    ),
+    path(
         "api/sac/accessandsubmission",
         views.AccessAndSubmissionView.as_view(),
         name="api-accessandsubmission",

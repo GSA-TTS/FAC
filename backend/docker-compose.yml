@@ -23,6 +23,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+    # Enable to see INFO logs in Docker. Also try "debug". Spammy.
+    # command: ["postgres", "-c", "log_min_messages=info"]
 
   db2:
     image: "postgres:15"
@@ -135,6 +137,8 @@ services:
       PGRST_JWT_SECRET: ${PGRST_JWT_SECRET:-32_chars_fallback_secret_testing} # Fallback value for testing environments
       # Enable this to inspect the DB plans for queries via EXPLAIN
       PGRST_DB_PLAN_ENABLED: ${PGRST_DB_PLAN_ENABLED:-false}
+      # Becomes current_setting('app.settings.app_url')
+      PGRST_APP_SETTINGS_APP_URL: http://localhost:8000/
     depends_on:
       db:
         condition: service_healthy

@@ -13,6 +13,7 @@ from api.views.audit import (
 from api.views.auditee import AuditeeInfoView, auditee_info_check
 from api.views.common import SchemaView, Sprite
 from api.views.eligibility import EligibilityFormView, eligibility_check
+from api.views.request_file_access import RequestFileAccessView
 from api.views.uei import UEIValidationFormView
 
 views = [
@@ -23,6 +24,7 @@ views = [
     AuditeeInfoView,
     AuditSubmissionsView,
     EligibilityFormView,
+    RequestFileAccessView,
     SchemaView,
     SingleAuditChecklistView,
     Sprite,
