@@ -42,7 +42,7 @@ class TestCheckAlnExtensions(SimpleTestCase):
 
     def check_aln_extension_invalid_chars(self):
         """3 letters fails when not HHS prefix"""
-        self.ir[0]["ranges"][0]["values"] = ["XYZ"]  # Invalid length
+        self.ir[0]["ranges"][0]["values"] = ["XYZ"]  # Invalid chars
         result = check_aln_extensions(self.ir)
         self.assertEqual(len(result), 1)
 
