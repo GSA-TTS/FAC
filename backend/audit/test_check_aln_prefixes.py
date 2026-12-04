@@ -32,7 +32,7 @@ class TestCheckAlnPrefixes(SimpleTestCase):
             check_aln_prefixes(self.ir)
 
     def test_check_aln_prefix_invalid_chars(self):
-        """Invalid length should raise an error"""
+        """Invalid characters should raise an error"""
         self.ir[0]["ranges"][0]["values"] = ["AB"]  # Invalid chars
 
         with self.assertRaises(ValidationError):
