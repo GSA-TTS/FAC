@@ -36,21 +36,27 @@ class TestCheckAlnExtensions(SimpleTestCase):
         result = check_aln_extensions(self.ir)
         self.assertEqual(len(result), 0)
 
-    def check_aln_extension_invalid_length(self):
-        """Invalid length fails"""
-        self.ir[0]["ranges"][0]["values"] = ["1"]  # Invalid length
-        result = check_aln_extensions(self.ir)
-        self.assertEqual(len(result), 1)
-
-    def check_aln_extension_invalid_chars(self):
-        """3 letters fails when not HHS prefix"""
-        self.ir[0]["ranges"][0]["values"] = ["XYZ"]  # Invalid chars
-        result = check_aln_extensions(self.ir)
-        self.assertEqual(len(result), 1)
-
-    def check_aln_extension_hhs(self):
+    def test_check_aln_extension_hhs_letters(self):
         """3 letters passes with HHS prefix"""
-        self.ir[1]["ranges"][0]["values"] = [HHS_AGENCY_NUMBER]
-        self.ir[0]["ranges"][0]["values"] = ["XYZ"]
+        self.ir[0]["ranges"][0]["values"] = [HHS_AGENCY_NUMBER]
+        self.ir[1]["ranges"][0]["values"] = ["XYZ"]
+        result = check_aln_extensions(self.ir)
+        self.assertEqual(len(result), 0)
+
+    def test_check_aln_extension_hhs_numbers(self):
+        """3 numbers passes with HHS prefix"""
+        self.ir[0]["ranges"][0]["values"] = [HHS_AGENCY_NUMBER]
+        result = check_aln_extensions(self.ir)
+        self.assertEqual(len(result), 0)
+
+    def test_check_aln_extension_invalid_length(self):
+        """Invalid length fails"""
+        self.ir[1]["ranges"][0]["values"] = ["1"]  # Invalid length
+        result = check_aln_extensions(self.ir)
+        self.assertEqual(len(result), 1)
+
+    def test_check_aln_extension_invalid_chars(self):
+        """3 letters fails when not HHS prefix"""
+        self.ir[1]["ranges"][0]["values"] = ["XYZ"]  # Invalid chars
         result = check_aln_extensions(self.ir)
         self.assertEqual(len(result), 1)

@@ -29,13 +29,15 @@ def check_aln_extensions(ir):
 
         # Valid if it matches any normal patterns OR if it's HHS with a
         # 3-letter pattern
-        if not any(re.match(pattern, ext_str) for pattern in patterns) or (
+        if any(re.match(pattern, ext_str) for pattern in patterns) or (
             prefixes[index] == HHS_AGENCY_NUMBER
-            and not re.match(
+            and re.match(
                 settings.REGEX_THREE_LETTER_EXTENSION,
                 ext_str,
             )
         ):
+            continue
+        else:
             errors.append(
                 build_cell_error_tuple(
                     ir,
