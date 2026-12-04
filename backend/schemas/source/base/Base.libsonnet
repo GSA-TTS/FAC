@@ -22,6 +22,7 @@ local Const = {
   //A python version of `GSA_MIGRATION` exists in `settings.py`
   GSA_MIGRATION: 'GSA_MIGRATION',
   REGEX_THREE_LETTER_EXTENSION: '[A-Za-z]{3}',
+  HHS_AGENCY_PREFIX: '93',
 };
 
 local Types = {

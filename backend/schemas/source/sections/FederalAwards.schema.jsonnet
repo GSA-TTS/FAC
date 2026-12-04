@@ -168,7 +168,7 @@ local Validations = {
       },
       'then': {
         properties: {
-          federal_agency_prefix: Types.string { const: '93' },
+          federal_agency_prefix: Types.string { const: Base.Const.HHS_AGENCY_PREFIX },
         },
       },
     },
