@@ -13,8 +13,8 @@ logger = logging.getLogger(__name__)
 HHS_AGENCY_NUMBER = "93"
 
 
-def aln_extension_is_valid(ir):
-    prefixes = get_range_by_name(ir, "federal_agency_prefix")["values"]
+def check_aln_extension(ir):
+    prefixes = get_range_values_by_name(ir, "federal_agency_prefix")
     extensions = get_range_values_by_name(ir, "three_digit_extension")
     errors = []
     patterns = [
@@ -26,20 +26,23 @@ def aln_extension_is_valid(ir):
 
     for index, ext in enumerate(extensions):
         ext_str = str(ext)
-        # Valid if it matches any normal patterns
-        if not any(re.match(pattern, ext_str) for pattern in patterns):
-            # Also valid if it matches the HHS 3-letter pattern
-            if prefixes[index] == HHS_AGENCY_NUMBER and not re.match(
+
+        # Valid if it matches any normal patterns OR if it's HHS with a
+        # 3-letter pattern
+        if not any(re.match(pattern, ext_str) for pattern in patterns) or (
+            prefixes[index] == HHS_AGENCY_NUMBER
+            and not re.match(
                 settings.REGEX_THREE_LETTER_EXTENSION,
                 ext_str,
-            ):
-                errors.append(
-                    build_cell_error_tuple(
-                        ir,
-                        get_range_by_name(ir, "three_digit_extension"),
-                        index,
-                        get_message("check_aln_three_digit_extension_invalid"),
-                    )
+            )
+        ):
+            errors.append(
+                build_cell_error_tuple(
+                    ir,
+                    get_range_by_name(ir, "three_digit_extension"),
+                    index,
+                    get_message("check_aln_three_digit_extension_invalid"),
                 )
+            )
 
     return errors

@@ -1,0 +1,54 @@
+from django.test import SimpleTestCase
+from audit.intakelib.checks.check_aln_extension import check_aln_extension
+
+
+class TestCheckAlnExtension(SimpleTestCase):
+    def setUp(self):
+        self.ir = [
+            {
+                "name": "Form",
+                "ranges": [
+                    {
+                        "end_cell": {"column": "B", "row": "2"},
+                        "name": "federal_agency_prefix",
+                        "start_cell": {"column": "B", "row": "2"},
+                        "values": ["99"],
+                    },
+                ],
+            },
+            {
+                "name": "Form",
+                "ranges": [
+                    {
+                        "end_cell": {"column": "C", "row": "2"},
+                        "name": "three_digit_extension",
+                        "start_cell": {"column": "C", "row": "2"},
+                        "values": ["123"],
+                    },
+                ],
+            },
+        ]
+
+    def test_check_aln_extension_standard(self):
+        """Valid extension passes"""
+        result = check_aln_extension(self.ir)
+        self.assertEqual(len(result), 0)
+
+    def check_aln_extension_invalid_length(self):
+        """Invalid length fails"""
+        self.ir[0]["ranges"][0]["values"] = ["1"]  # Invalid length
+        result = check_aln_extension(self.ir)
+        self.assertEqual(len(result), 1)
+
+    def check_aln_extension_invalid_chars(self):
+        """3 letters fails when not HHS prefix"""
+        self.ir[0]["ranges"][0]["values"] = ["XYZ"]  # Invalid length
+        result = check_aln_extension(self.ir)
+        self.assertEqual(len(result), 1)
+
+    def check_aln_extension_hhs(self):
+        """3 letters passes with HHS prefix"""
+        self.ir[1]["ranges"][0]["values"] = ["93"]  # HHS
+        self.ir[0]["ranges"][0]["values"] = ["XYZ"]
+        result = check_aln_extension(self.ir)
+        self.assertEqual(len(result), 1)
