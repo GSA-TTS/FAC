@@ -2,15 +2,15 @@ import logging
 import re
 
 from django.conf import settings
+
 from audit.intakelib.intermediate_representation import (
     get_range_values_by_name,
     get_range_by_name,
 )
 from audit.intakelib.common import get_message, build_cell_error_tuple
+from audit.models.constants import HHS_AGENCY_NUMBER
 
 logger = logging.getLogger(__name__)
-
-HHS_AGENCY_NUMBER = "93"
 
 
 def check_aln_extensions(ir):

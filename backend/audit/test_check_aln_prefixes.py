@@ -1,7 +1,7 @@
 from django.test import SimpleTestCase
 from django.core.exceptions import ValidationError
 
-from backend.audit.intakelib.checks.check_aln_prefixes import check_aln_prefixes
+from audit.intakelib.checks.check_aln_prefixes import check_aln_prefixes
 
 
 class TestCheckAlnPrefixes(SimpleTestCase):

@@ -1,5 +1,7 @@
 from django.test import SimpleTestCase
-from backend.audit.intakelib.checks.check_aln_extensions import check_aln_extensions
+
+from audit.models.constants import HHS_AGENCY_NUMBER
+from audit.intakelib.checks.check_aln_extensions import check_aln_extensions
 
 
 class TestCheckAlnExtensions(SimpleTestCase):
@@ -48,7 +50,7 @@ class TestCheckAlnExtensions(SimpleTestCase):
 
     def check_aln_extension_hhs(self):
         """3 letters passes with HHS prefix"""
-        self.ir[1]["ranges"][0]["values"] = ["93"]  # HHS
+        self.ir[1]["ranges"][0]["values"] = [HHS_AGENCY_NUMBER]
         self.ir[0]["ranges"][0]["values"] = ["XYZ"]
         result = check_aln_extensions(self.ir)
         self.assertEqual(len(result), 1)
