@@ -26,7 +26,8 @@
 import 'cypress-file-upload';
 import { testLoginGovLogin } from './login-gov.js';
 import { testLogoutGov } from './logout-gov.js';
-import 'cypress-downloadfile/lib/downloadFileCommand'; 
+import 'cypress-downloadfile/lib/downloadFileCommand';
+import axe from 'axe-core';
 
 Cypress.Commands.add('login', () => {
   testLoginGovLogin();
@@ -34,4 +35,44 @@ Cypress.Commands.add('login', () => {
 
 Cypress.Commands.add('logout',() => {
   testLogoutGov();
+});
+
+function ensureAxe(win) {
+  if (!win.axe) {
+    // Provide CommonJS globals expected by axe.source
+    win.exports = win.exports || {};
+    win.module = win.module || { exports: win.exports };
+    win.eval(axe.source);
+    // If axe attached to module.exports instead of win.axe, expose it
+    if (!win.axe && win.module.exports && win.module.exports.run) {
+      win.axe = win.module.exports;
+    }
+  }
+}
+
+Cypress.Commands.add('injectAxe', () => {
+  cy.window({ log: false }).then((win) => {
+    ensureAxe(win);
+  });
+});
+
+Cypress.Commands.add('checkA11y', (context, options, violationCallback) => {
+  cy.window({ log: false })
+    .then((win) => {
+      ensureAxe(win);
+      const target = context || win.document;
+      const runOptions = options || {};
+      return win.axe.run(target, runOptions);
+    })
+    .then(({ violations }) => {
+      if (violationCallback) {
+        violationCallback(violations);
+      }
+      if (violations.length) {
+        const summary = violations
+          .map((v) => `${v.id} (${v.impact}): ${v.description} [${v.nodes.length} nodes]`)
+          .join('\n');
+        throw new Error(`${violations.length} accessibility violation(s) detected:\n${summary}`);
+      }
+    });
 });
