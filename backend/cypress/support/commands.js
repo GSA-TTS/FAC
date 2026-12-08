@@ -39,11 +39,9 @@ Cypress.Commands.add('logout',() => {
 
 function ensureAxe(win) {
   if (!win.axe) {
-    // Provide CommonJS globals expected by axe.source
     win.exports = win.exports || {};
     win.module = win.module || { exports: win.exports };
     win.eval(axe.source);
-    // If axe attached to module.exports instead of win.axe, expose it
     if (!win.axe && win.module.exports && win.module.exports.run) {
       win.axe = win.module.exports;
     }
@@ -69,10 +67,37 @@ Cypress.Commands.add('checkA11y', (context, options, violationCallback) => {
         violationCallback(violations);
       }
       if (violations.length) {
+        // Log each violation to the Cypress Command Log with DOM element references
+        violations.forEach((v) => {
+          const nodes = v.nodes.map((node) => node.target.join(', ')).join(' | ');
+          Cypress.log({
+            name: 'a11y error!',
+            displayName: `${v.id} (${v.impact})`,
+            message: `${v.help} — Selectors: ${nodes}`,
+            consoleProps: () => ({
+              id: v.id,
+              impact: v.impact,
+              description: v.description,
+              helpUrl: v.helpUrl,
+              nodes: v.nodes,
+            }),
+          });
+        });
+
+        // Format detailed breakdown for the thrown error message
         const summary = violations
-          .map((v) => `${v.id} (${v.impact}): ${v.description} [${v.nodes.length} nodes]`)
-          .join('\n');
-        throw new Error(`${violations.length} accessibility violation(s) detected:\n${summary}`);
+          .map((v) => {
+            const nodeDetails = v.nodes
+              .map(
+                (n) =>
+                  `  • Selector: ${n.target.join(' ')}\n    HTML: ${n.html}\n    Fix: ${n.failureSummary.replace(/\n+/g, ' ')}`
+              )
+              .join('\n');
+            return `${v.id} (${v.impact}): ${v.description}\n  Help: ${v.helpUrl}\n${nodeDetails}`;
+          })
+          .join('\n\n');
+
+        throw new Error(`${violations.length} accessibility violation(s) detected:\n\n${summary}`);
       }
     });
 });
