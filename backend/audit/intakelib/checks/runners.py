@@ -33,7 +33,7 @@ from .check_loan_balance_entries import loan_balance_entry_is_valid
 from .check_no_major_program_no_type import no_major_program_no_type
 from .check_all_unique_award_numbers import all_unique_award_numbers
 from .check_sequential_award_numbers import sequential_award_numbers
-from .check_aln_three_digit_extension_pattern import aln_three_digit_extension
+from .check_aln_extensions import check_aln_extensions
 from .check_additional_award_identification_present import (
     additional_award_identification,
 )
@@ -58,7 +58,7 @@ from .check_findings_grid_validation import findings_grid_validation
 from .check_finding_prior_references_pattern import prior_references_pattern
 from .check_finding_reference_pattern import finding_reference_pattern
 from .check_finding_reference_year import finding_reference_year
-from .check_aln_prefix_pattern import aln_agency_prefix
+from .check_aln_prefixes import check_aln_prefixes
 
 logger = logging.getLogger(__name__)
 
@@ -89,8 +89,8 @@ federal_awards_checks = general_checks + [
     no_major_program_no_type,
     all_unique_award_numbers,
     sequential_award_numbers,
-    aln_agency_prefix,
-    aln_three_digit_extension,
+    check_aln_prefixes,
+    check_aln_extensions,
     additional_award_identification,
     federal_program_total_is_correct,
     cluster_total_is_correct,
