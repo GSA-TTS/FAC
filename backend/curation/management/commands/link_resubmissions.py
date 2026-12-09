@@ -251,6 +251,8 @@ class Command(BaseCommand):
             logger.info("Exiting.")
             sys.exit()
         else:
+            logger.info("are we here")
+
             unskipped_chains = [c for c in sorted_chains if not is_skipped_chain(c)]
             logger.info(
                 f"Skipping {len(sorted_chains) - len(unskipped_chains)} chains with identical acceptance dates."

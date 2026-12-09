@@ -57,7 +57,7 @@ def generate_submission_chains_by_report_ids(sacs, report_ids):
         audit_years.add(get_audit_year(sac))
         ueis.add(sac.general_information["auditee_uei"])
 
-        if sac.resubmission_meta.get("version", 0) != 0:
+        if sac.resubmission_meta and sac.resubmission_meta.get("version", 0) != 0:
             report_ids_already_chained.append(sac.report_id)
 
     if report_ids_already_chained:
@@ -82,20 +82,12 @@ def filter_and_sort_chains(chains):
     1. Filters out chains with only one lonely SAC.
     2. Sorts all chains by AY. Chances are, this command is being run by the AY. In which case, this sort is a no-op.
     But, it helps us see any obviously wrong submissions and it is useful when many years are run at once.
-    3. Sorts submissions in each chain by submission date.
-    4. Add a "skipped" tag to chains in which any of the submissions have equivalent submission dates.
-    This is somewhat common in Census records, since their ETL converted datestamps to timestamps.
+    3. Sorts submissions in each chain by submission date, then by report ID.
     """
     chains = [chain for chain in chains if len(chain) > 1]
 
     sorted_chains = sorted(chains, key=lambda chain: get_audit_year(chain[0]))
     sorted_chains = [sorted(chain, key=order_reports_key) for chain in sorted_chains]
-
-    for chain in sorted_chains:
-        keys = [order_reports_key(r) for r in chain]
-        skipped = len(set(keys)) != len(keys)
-        for r in chain:
-            r.skipped = skipped
 
     return sorted_chains
 
