@@ -65,7 +65,7 @@ def export_chains_as_csv(chains, AY=None, report_ids=None, noisy=False):
                             # r.order,
                             r.report_id,
                             get_audit_year(r),
-                            order_reports_key(r).strftime("%Y-%m-%d %H:%M:%S"),
+                            order_reports_key(r)[0].strftime("%Y-%m-%d %H:%M:%S"),
                             r.general_information["auditee_uei"],
                             r.general_information["ein"],
                             prep_string(r.general_information["auditee_email"]),
@@ -148,7 +148,7 @@ def export_chains_as_markdown(chains, AY=None, report_ids=None):
                     chain,
                     md,
                     "Accepted",
-                    lambda r: order_reports_key(r).strftime("%Y-%m-%d %H:%M:%S"),
+                    lambda r: order_reports_key(r)[0].strftime("%Y-%m-%d %H:%M:%S"),
                 )
                 write_row(
                     chain,
@@ -210,9 +210,9 @@ def export_mailmerge(AY, chains, noisy=False):
                     [
                         get_audit_year(r[0]),
                         r[0].report_id,
-                        order_reports_key(r[0]).strftime("%Y-%m-%d"),
+                        order_reports_key(r[0])[0].strftime("%Y-%m-%d"),
                         r[-1].report_id,
-                        order_reports_key(r[-1]).strftime("%Y-%m-%d"),
+                        order_reports_key(r[-1])[0].strftime("%Y-%m-%d"),
                         r[-1].general_information["auditee_uei"],
                         r[-1].general_information["ein"],
                         prep_string(r[-1].general_information["auditee_name"]),
