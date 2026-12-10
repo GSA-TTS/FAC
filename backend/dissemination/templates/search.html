@@ -87,8 +87,8 @@
                 {% if form.errors %}
                   {% include "search-alert-error.html" %}
                 {% elif results|length > 0 %}
-                    <div class="margin-y-2 display-flex flex-justify-center">
-                        <img hidden id="loader"
+                    <div id="loader" class="loader">
+                        <img
                             src="{% static 'img/loader.svg' %}"
                             alt="spinner for processing search" />
                     </div>
@@ -244,9 +244,11 @@
                         <img id="search_arrow"
                             src="{% static 'img/circle-arrow.svg' %}"
                             alt="an arrow points left, toward the search form" />
-                        <img hidden id="loader"
-                            src="{% static 'img/loader.svg' %}"
-                            alt="spinner for processing search" />
+                        <div id="loader" class="loader">
+                            <img
+                                src="{% static 'img/loader.svg' %}"
+                                alt="spinner for processing search" />
+                        </div>
                         <p>
                             No results found.
                         </p>
@@ -256,9 +258,11 @@
                         <img id="search_arrow"
                             src="{% static 'img/circle-arrow.svg' %}"
                             alt="an arrow points left, toward the search form" />
-                        <img hidden id="loader"
-                            src="{% static 'img/loader.svg' %}"
-                            alt="spinner for processing search" />
+                        <div id="loader" class="loader">
+                            <img
+                                src="{% static 'img/loader.svg' %}"
+                                alt="spinner for processing search" />
+                        </div>
                         <p>
                             Enter your filters and select <em>Search</em> to begin
                         </p>
