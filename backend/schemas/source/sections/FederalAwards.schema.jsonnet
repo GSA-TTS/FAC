@@ -160,6 +160,18 @@ local Validations = {
         required: ['additional_award_identification'],
       },
     },
+    {
+      'if': {
+        properties: {
+          three_digit_extension: Types.string { pattern: Base.Const.REGEX_THREE_LETTER_EXTENSION },
+        },
+      },
+      'then': {
+        properties: {
+          federal_agency_prefix: Types.string { const: Base.Const.HHS_AGENCY_PREFIX },
+        },
+      },
+    },
   ],
 };
 
@@ -397,6 +409,7 @@ local Meta = Types.object {
         '1.1.7',
         '1.1.8',
         '1.1.9',
+        '1.1.10',
         Sheets.WORKBOOKS_VERSION,
       ],
     },
