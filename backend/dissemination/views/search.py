@@ -67,7 +67,7 @@ class Search(View):
         # prevent clutter in the user's address bar
         cleaned_query_string = self._clean_query_string(request)
         if cleaned_query_string:
-            return redirect(f"{reverse("dissemination:Search")}?{cleaned_query_string}")
+            return redirect(f"{reverse('dissemination:Search')}?{cleaned_query_string}")
 
         time_starting_post = time.time()
 
