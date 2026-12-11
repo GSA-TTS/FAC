@@ -148,7 +148,7 @@ def navigation_content(request):
                     },
                     {
                         "name": "NSAC and KMSAL contacts",
-                        "link": f"{STATIC_URL}assets/agency-contacts/2024-agency-contacts.pdf",
+                        "link": f"{STATIC_URL}assets/agency-contacts/2026-agency-contacts.pdf",
                     },
                 ],
             },
