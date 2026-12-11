@@ -1,7 +1,12 @@
 from types import SimpleNamespace
 from unittest.mock import DEFAULT, patch
 
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
+from model_bakery import baker
+
+from audit.models import SingleAuditChecklist
+from audit.models.constants import STATUS
+from users.models import StaffUser
 
 from curation.management.commands import update_after_submission as command
 
@@ -111,28 +116,6 @@ class UpdateAfterSubmissionCommandTests(SimpleTestCase):
         lookup.side_effect = command.SingleAuditChecklist.DoesNotExist
         self.assertFalse(command.validate_combos(opts))
 
-    @patch.object(command.StaffUser.objects, "get")
-    @patch.object(command.SingleAuditChecklist.objects, "get")
-    @patch.object(command, "check_report_disseminated")
-    @patch.object(command, "validate_combos")
-    def test_inputs_require_existing_disseminated_report_and_staff(
-        self, combos, disseminated, report, staff
-    ):
-        combos.return_value = True
-        disseminated.return_value = True
-        self.assertTrue(command.validate_inputs(self.base))
-        report.assert_called_once_with(report_id=self.base["report_id"])
-        staff.assert_called_once_with(staff_email=self.base["email"])
-        combos.assert_called_once_with(self.base)
-        combos.return_value = False
-        self.assertFalse(command.validate_inputs(self.base))
-        staff.side_effect = command.StaffUser.DoesNotExist
-        self.assertFalse(command.validate_inputs(self.base))
-        disseminated.return_value = False
-        self.assertFalse(command.validate_inputs(self.base))
-        report.side_effect = command.SingleAuditChecklist.DoesNotExist
-        self.assertFalse(command.validate_inputs(self.base))
-
     def test_command_dispatches_only_selected_update(self):
         parser = command.Command().create_parser("manage.py", "update_after_submission")
         cases = (
@@ -185,3 +168,38 @@ class UpdateAfterSubmissionCommandTests(SimpleTestCase):
                 command.Command().handle(**self.base)
             self.assertEqual(error.exception.code, -1)
             update.assert_not_called()
+
+
+class UpdateAfterSubmissionInputTests(TestCase):
+    def test_inputs_require_existing_disseminated_report_and_staff(self):
+        report = baker.make(
+            SingleAuditChecklist,
+            report_id="2024-06-GSAFAC-0000000001",
+            submission_status=STATUS.DISSEMINATED,
+            general_information={"ein": "123456789"},
+        )
+        in_progress = baker.make(
+            SingleAuditChecklist,
+            report_id="2024-06-GSAFAC-0000000002",
+            submission_status=STATUS.IN_PROGRESS,
+            general_information={"ein": "123456789"},
+        )
+        staff = baker.make(StaffUser, staff_email="staff@example.gov")
+        options = {
+            "report_id": report.report_id,
+            "email": staff.staff_email,
+            "old_ein": "123456789",
+            "new_ein": "987654321",
+        }
+        self.assertTrue(command.validate_inputs(options))
+
+        cases = {
+            "invalid new EIN": {"new_ein": "bad"},
+            "old EIN does not match": {"old_ein": "111111111"},
+            "missing staff": {"email": "missing@example.gov"},
+            "report not disseminated": {"report_id": in_progress.report_id},
+            "missing report": {"report_id": "missing-report"},
+        }
+        for case, overrides in cases.items():
+            with self.subTest(case=case):
+                self.assertFalse(command.validate_inputs(dict(options, **overrides)))
