@@ -102,7 +102,7 @@ function display_error_table(data) {
 function attachFileUploadHandler() {
   file_input.addEventListener('change', (e) => {
     try {
-      loader.hidden = false;
+      loader.style.display = "flex";
 
       info_box.hidden = false;
       if (already_submitted) already_submitted.hidden = true;
@@ -176,7 +176,7 @@ function attachFileUploadHandler() {
           handleErrors(error);
         })
         .finally(() => {
-          loader.hidden = true;
+          loader.style.display = "none";
         });
     } catch (error) {
       info_box.innerHTML = `Error when sending excel file.\n ${error}`;

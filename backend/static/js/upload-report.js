@@ -6,7 +6,7 @@ const loader = document.getElementById(`loader`); // <div>
 // On form submission, display the loader and disable the submit button
 function attachUploadHandler() {
   FORM.addEventListener('submit', () => {
-    loader.hidden = false;
+    loader.style.display = "flex";
     continueButton.innerText = 'Validating...';
     continueButton.disabled = true;
   });
