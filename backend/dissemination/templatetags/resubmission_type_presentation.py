@@ -16,9 +16,9 @@ def resubmission_type_presentation(value=""):
     Return an object with the friendly name.
     If a tag should not exist, returns an empty object.
     """
-    value = value.lower()
+    normalized_value = (value or "").lower()
 
-    match value:
+    match normalized_value:
         case RESUBMISSION_TYPE.AUDIT_PDF:
             return {
                 "friendly_name": "Material",
