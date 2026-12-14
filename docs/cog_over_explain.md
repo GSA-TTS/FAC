@@ -93,4 +93,4 @@ The following table illustrates the example:
 
 The following is a high level flowchart of the compute_cog_over algorithm:
 
-!["Workflow diagram for cognizant assignment"](./cog_over.png)
+!["Workflow diagram for cognizant assignment"](./cog_over_flowchart.jpg)
