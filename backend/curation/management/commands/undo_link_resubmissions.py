@@ -77,7 +77,7 @@ def _load_report_ids(report_ids):
                 "chain_index": 0,
                 "report_id": sac.report_id,
                 "audit_year": get_audit_year(sac),
-                "fac_accepted_date": order_reports_key(sac).strftime(
+                "fac_accepted_date": order_reports_key(sac)[0].strftime(
                     "%Y-%m-%d %H:%M:%S"
                 ),
                 "auditee_uei": sac.general_information["auditee_uei"],
