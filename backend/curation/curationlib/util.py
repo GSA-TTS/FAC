@@ -20,8 +20,14 @@ def exit_if_not_staff_user(email):
         sys.exit(-1)
 
 
-def order_reports_key(r):
-    for ndx, tn in enumerate(list(reversed(r.transition_name))):
-        if tn == "submitted":
-            break
-    return list(reversed(r.transition_date))[ndx]
+def order_reports_key(report):
+    """
+    Returns a tuple of the latest submitted date and the report ID. Generally
+    used as the comparator for sorted().
+    """
+    for i, transition_name in enumerate(list(reversed(report.transition_name))):
+        if transition_name == "submitted":
+            return (
+                list(reversed(report.transition_date))[i],
+                report.report_id,
+            )
