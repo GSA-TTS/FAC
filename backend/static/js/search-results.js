@@ -11,6 +11,7 @@ const loader = document.getElementById(`loader`);
 const search_arrow = document.getElementById(`search_arrow`);
 let isPaginationSubmitting = false;
 let isSearchSubmitting = false;
+
 /**
  * Attach event handlers for the pagination buttons. On click, set the appropriate form inputs and submit it for a reload.
  */
@@ -188,7 +189,7 @@ function attachEventHandlersSubmission() {
       }
 
       if (loader) {
-        loader.hidden = false;
+        loader.style.display = "flex";
       }
 
       // Disable search buttons
@@ -275,7 +276,7 @@ async function compressString(str) {
  */
 function resetSubmissionState() {
   if (loader) {
-    loader.hidden = true;
+    loader.style.display = "none";
   }
 
   if (search_arrow) {

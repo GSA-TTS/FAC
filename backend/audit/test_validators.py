@@ -24,6 +24,7 @@ from audit.fixtures.excel import (
     FORM_SECTIONS,
     TRIBAL_ACCESS_TEST_FILE,
 )
+from audit.models.constants import HHS_AGENCY_NUMBER
 
 from .validators import (
     ALLOWED_EXCEL_CONTENT_TYPES,
@@ -328,7 +329,9 @@ class FederalAwardsValidatorTests(SimpleTestCase):
 
     def test_extension_non_numeric(self):
         """
-        Extensions with non-numeric characters (except RD, U##, and trailing letter) should fail
+        Extensions with non-numeric characters (except RD, U##, and trailing letter) should fail.
+        HHS also allows for 3-letter extensions, which is tested in
+        test_extension_hhs_exception().
         """
         ascii_letters_omit_RD = string.ascii_letters.replace("D", "").replace("R", "")
         ascii_letters_omit_U = string.ascii_letters.replace("U", "")
@@ -361,6 +364,21 @@ class FederalAwardsValidatorTests(SimpleTestCase):
                     msg=f"ValidationError not raised with prefix = {prefix}, extension = {extension}",
                 ):
                     validate_federal_award_json(simple)
+
+    def test_extension_hhs_exception(self):
+        """
+        3-letter extensions are allowed if the agency is HHS
+        """
+        simple = jsoncopy(FederalAwardsValidatorTests.SIMPLE_CASE)
+
+        simple["FederalAwards"]["federal_awards"][0]["program"][
+            "federal_agency_prefix"
+        ] = HHS_AGENCY_NUMBER
+        simple["FederalAwards"]["federal_awards"][0]["program"][
+            "three_digit_extension"
+        ] = "XYZ"
+
+        validate_federal_award_json(simple)
 
 
 class UEIValidatorTests(SimpleTestCase):

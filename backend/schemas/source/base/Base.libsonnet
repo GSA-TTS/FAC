@@ -21,6 +21,8 @@ local Const = {
   OTHER_CLUSTER: 'OTHER CLUSTER NOT LISTED ABOVE',
   //A python version of `GSA_MIGRATION` exists in `settings.py`
   GSA_MIGRATION: 'GSA_MIGRATION',
+  REGEX_THREE_LETTER_EXTENSION: '[A-Za-z]{3}',
+  HHS_AGENCY_PREFIX: '93',
 };
 
 local Types = {
@@ -91,6 +93,8 @@ local type_three_digit_extension = Types.string {
            + REGEX_RD_EXTENSION
            + '|'
            + REGEX_THREE_DIGIT_EXTENSION
+           + '|'
+           + Const.REGEX_THREE_LETTER_EXTENSION
            + '|'
            + REGEX_U_EXTENSION
            + ')$',
