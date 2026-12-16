@@ -2,14 +2,14 @@
 <button type="button"
         class="usa-accordion__button"
         aria-expanded={% if form_user_input.fy_end_month %}"true"{% else %}"false"{% endif %}
-        aria-controls="fy_end_month">Fiscal year end month</button>
-<div id="fy_end_month">
+        aria-controls="fy-end-month">Fiscal year end month</button>
+<div id="fy-end-month">
     <div class="usa-memorable-date">
         <div class="usa-form-group usa-form-group--month usa-form-group--select">
-            <label class="usa-label" for="fy_end_month-input">Month</label>
+            <label class="usa-label" for="fy-end-month-input">Month</label>
             <span class="usa-error-message margin-top-1">{{ form.fy_end_month.errors|striptags }}</span>
             <select class="usa-select"
-                    id="fy_end_month-input"
+                    id="fy-end-month-input"
                     name="fy_end_month">
                 <option value id="fy-month--none">- Select -</option>
                 {% with "1 2 3 4 5 6 7 8 9 10 11 12" as list %}

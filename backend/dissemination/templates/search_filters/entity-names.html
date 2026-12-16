@@ -2,11 +2,11 @@
 <button type="button"
         class="usa-accordion__button"
         aria-expanded={% if form_user_input.entity_names %}"true"{% else %}"false"{% endif %}
-        aria-controls="entity_names">Names (Entity, Auditee, or Auditor)</button>
-<div id="entity_names">
+        aria-controls="entity-names">Names (Entity, Auditee, or Auditor)</button>
+<div id="entity-names">
     <div id="entity_names-hint">Separate multiple names by newlines.</div>
     <textarea class="usa-textarea"
-                id="entity_names-input"
+                id="entity-names-input"
                 name="entity_names"
                 aria-describedby="names-hint">{{form_user_input.entity_names}}</textarea>
 </div>
