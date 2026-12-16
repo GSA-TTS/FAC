@@ -174,20 +174,20 @@ describe('A11y Testing on search pages', () => {
   it('Allows dashes to remain in the UEI/EIN input before submission', () => {
     cy.visit('/dissemination/search/');
 
-    cy.get('#ueis_and_eins-input').clear();
-    cy.get('#ueis_and_eins-input').type('12-3456789');
-    cy.get('#ueis_and_eins-input').should('have.value', '12-3456789');
+    cy.get('#ueis-and-eins-input').clear();
+    cy.get('#ueis-and-eins-input').type('12-3456789');
+    cy.get('#ueis-and-eins-input').should('have.value', '12-3456789');
   });
 
   it('Allows multiple UEIs or EINs separated by commas or newlines', () => {
     cy.visit('/dissemination/search/');
 
-    cy.get('#ueis_and_eins-input').clear();
-    cy.get('#ueis_and_eins-input').type(
+    cy.get('#ueis-and-eins-input').clear();
+    cy.get('#ueis-and-eins-input').type(
       '12-3456789,987654321{enter}ABCDEFG12345'
     );
 
-    cy.get('#ueis_and_eins-input').should(
+    cy.get('#ueis-and-eins-input').should(
       'have.value',
       '12-3456789,987654321\nABCDEFG12345'
     );
@@ -196,10 +196,10 @@ describe('A11y Testing on search pages', () => {
   it('Associates UEI/EIN guidance with the input', () => {
     cy.visit('/dissemination/search/');
 
-    cy.get('#ueis_and_eins-input')
+    cy.get('#ueis-and-eins-input')
       .should('have.attr', 'aria-describedby', 'ueis_and_eins-hint');
 
-    cy.get('label[for="ueis_and_eins-input"]')
+    cy.get('label[for="ueis-and-eins-input"]')
       .should('exist')
       .and('contain.text', 'UEIs and EINs');
   });
