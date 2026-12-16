@@ -163,7 +163,7 @@ describe('A11y Testing on search pages', () => {
   it('Displays UEI/EIN guidance', () => {
     cy.visit('/dissemination/search/');
 
-    cy.get('#ueis_and_eins-hint')
+    cy.get('#ueis-and-eins-hint')
       .should('be.visible')
       .and(
         'contain.text',
@@ -197,7 +197,7 @@ describe('A11y Testing on search pages', () => {
     cy.visit('/dissemination/search/');
 
     cy.get('#ueis-and-eins-input')
-      .should('have.attr', 'aria-describedby', 'ueis_and_eins-hint');
+      .should('have.attr', 'aria-describedby', 'ueis-and-eins-hint');
 
     cy.get('label[for="ueis-and-eins-input"]')
       .should('exist')
