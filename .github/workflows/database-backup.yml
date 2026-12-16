@@ -5,11 +5,11 @@ name: Database Backup
 
 permissions:
   contents: read
-  
+
 on:
-  schedule:
-    # Invoke every 2 hours from 12UTC-22UTC
-    - cron: '0 12-22/2 * * *'
+  # schedule:
+  #   # Invoke every 2 hours from 12UTC-22UTC
+  #   - cron: '0 12-22/2 * * *'
   workflow_dispatch:
     inputs:
       environment:
@@ -34,7 +34,7 @@ on:
           - 'initial_backup'
           - 'deploy_backup'
           - 'on_demand_backup'
-          
+
 jobs:
   fac-backup:
     name: Perform Database Backup

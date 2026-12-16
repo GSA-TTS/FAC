@@ -16,11 +16,10 @@ jobs:
       run: echo "RELEASE_VERSION=${{ github.ref_name }}" >> $GITHUB_ENV
 
     - name: Add New Relic Application Deployment Marker
-      uses: newrelic/deployment-marker-action@v2.6.2
+      uses: newrelic/deployment-marker-action@v2.6.3
       with:
         apiKey: ${{ secrets.NEW_RELIC_API_KEY }}
         guid: ${{ secrets.NEW_RELIC_ENTITY_GUID }}
         version: "${{ env.RELEASE_VERSION }}"
         user: "${{ github.actor }}"
 
- 
