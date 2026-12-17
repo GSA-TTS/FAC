@@ -1,6 +1,6 @@
-from django.core.cache import cache
 from django.core.paginator import Paginator, Page
 from django.utils.functional import cached_property
+from dissemination.searchlib.cache_utils import get_django_cache, set_django_cache
 import logging
 
 logger = logging.getLogger(__name__)
@@ -21,7 +21,8 @@ class CachedPaginator(Paginator):
         try:
             logger.info(f"CACHE: READ from cache key: {self.pg_cache_key}")
 
-            cached_object_list = cache.get(self.pg_cache_key)
+            cached_object_list = get_django_cache(self.pg_cache_key)
+            # cached_object_list = cache.get(self.pg_cache_key)
 
             if cached_object_list is None:
                 # fetch from db and convert QuerySet to a standard list to evaluate
@@ -31,7 +32,9 @@ class CachedPaginator(Paginator):
 
                 actual_page = super().page(number)
                 cached_object_list = list(actual_page.object_list)
-                cache.set(self.pg_cache_key, cached_object_list)
+
+                set_django_cache(self.pg_cache_key, cached_object_list)
+                # cache.set(self.pg_cache_key, cached_object_list)
         except Exception as e:
             # fail silently
             logger.error(f"CACHE: FAIL for 'page result list' during read/write: {e}")
@@ -45,7 +48,8 @@ class CachedPaginator(Paginator):
         try:
             logger.info(f"CACHE: READ from cache key: {self.cnt_cache_key}")
 
-            result_count = cache.get(self.cnt_cache_key)
+            result_count = get_django_cache(self.cnt_cache_key)
+            # result_count = cache.get(self.cnt_cache_key)
 
             if result_count is None:
                 # fetch count from super class
@@ -54,7 +58,8 @@ class CachedPaginator(Paginator):
                 )
 
                 result_count = lambda: super(CachedPaginator, self).count
-                cache.set(self.cnt_cache_key, result_count)
+                set_django_cache(self.cnt_cache_key, result_count)
+                # cache.set(self.cnt_cache_key, result_count)
         except AttributeError as e:
             # fail silently
             logger.error(

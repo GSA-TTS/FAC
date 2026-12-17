@@ -2,7 +2,6 @@ from datetime import date
 import logging
 import math
 import time
-from django.core.cache import cache
 from urllib.parse import urlencode
 from dissemination.views.CachedPaginator import CachedPaginator
 from django.shortcuts import render, redirect
@@ -10,6 +9,7 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import View
 from django.urls import reverse
+from dissemination.searchlib.cache_utils import get_django_cache, set_django_cache
 
 from config.settings import (
     STATE_ABBREVS,
@@ -175,7 +175,8 @@ class Search(View):
         try:
             logger.info(f"CACHE: READ from cache key: {count_cache_key}")
 
-            results_count = cache.get(count_cache_key)
+            results_count = get_django_cache(count_cache_key)
+            # results_count = cache.get(count_cache_key)
 
             if results_count is None:
                 logger.info(
@@ -183,7 +184,8 @@ class Search(View):
                 )
 
                 results_count = results.count()
-                cache.set(count_cache_key, results_count)
+                set_django_cache(count_cache_key, results_count)
+                # cache.set(count_cache_key, results_count)
         except Exception as e:
             # fail silently
             logger.error(f"CACHE: FAIL for 'results_count' during READ/WRITE: {e}")

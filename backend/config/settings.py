@@ -32,7 +32,7 @@ from .db_url import get_db_url_from_vcap_services
 # to execute safely alongside the async-native django_valkey cache layer.
 # - we're ARE NOT running Django Channels or real-time WebSockets
 # - we are are running entirely on a synchronous Gunicorn worker block.
-DJANGO_ALLOW_ASYNC_UNSAFE = True
+# DJANGO_ALLOW_ASYNC_UNSAFE = True
 
 newrelic.agent.initialize()
 
