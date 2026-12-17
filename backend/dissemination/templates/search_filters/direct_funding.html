@@ -8,7 +8,8 @@
         <div class="usa-checkbox bg-base-lighter">
             <input class="usa-checkbox__input"
                     id="direct-funding-input-{{ text }}"
-                    name="direct_funding" type="checkbox"
+                    name="direct_funding"
+                    type="checkbox"
                     value={{ value }}
                     {% if value in form_user_input.direct_funding %}checked{% endif %} />
             <label class="usa-checkbox__label" for="direct-funding-input-{{ text }}">{{ text }}</label>

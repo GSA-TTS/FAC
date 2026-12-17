@@ -8,7 +8,8 @@
         <div class="usa-radio bg-base-lighter">
             <input class="usa-radio__input"
                     id="resubmissions-input-{{ text }}"
-                    name="resubmissions" type="radio"
+                    name="resubmissions"
+                    type="radio"
                     value={{ value }}
                     {% if form_user_input.resubmissions %}
                         {% if value in form_user_input.resubmissions %}checked{% endif %}
