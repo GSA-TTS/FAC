@@ -34,13 +34,13 @@ resource "cloudfoundry_app" "app" {
   space_name                          = var.cf_space_name
   org_name                            = var.cf_org_name
   docker_image                        = "ghcr.io/gsa-tts/fac/metabase@${data.docker_registry_image.metabase.sha256_digest}"
+  strategy                            = "blue-green"
   app_deployed_running_timeout        = 10 # 10m
   app_deployed_running_check_interval = 10 # 10s
 
   memory                     = var.app_memory
   disk_quota                 = var.disk_quota
   instances                  = var.app_instances
-  strategy                   = "rolling"
   health_check_type          = "http"
   health_check_http_endpoint = "/api/health"
   command                    = <<-COMMAND
