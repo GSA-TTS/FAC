@@ -72,6 +72,7 @@ services:
       AV_SCAN_URL: http://clamav-rest:${CLAMAV_PORT:-9000}/v2/scan
       DISABLE_AUTH: ${DISABLE_AUTH:-False}
       PGRST_JWT_SECRET: ${PGRST_JWT_SECRET:-32_chars_fallback_secret_testing}
+      REQUEST_FILE_ACCESS_SECRET: ${REQUEST_FILE_ACCESS_SECRET:-32_chars_fallback_secret_testing}
       ENABLE_DEBUG_TOOLBAR: false
     healthcheck:
       test: curl --fail -I http://localhost:8000/ || exit 1
@@ -137,8 +138,9 @@ services:
       PGRST_JWT_SECRET: ${PGRST_JWT_SECRET:-32_chars_fallback_secret_testing} # Fallback value for testing environments
       # Enable this to inspect the DB plans for queries via EXPLAIN
       PGRST_DB_PLAN_ENABLED: ${PGRST_DB_PLAN_ENABLED:-false}
-      # Becomes current_setting('app.settings.app_url')
+      # These become current_setting('app.settings.{snake_case_variable}')
       PGRST_APP_SETTINGS_APP_URL: http://localhost:8000/
+      PGRST_APP_SETTINGS_REQUEST_FILE_ACCESS_SECRET: ${REQUEST_FILE_ACCESS_SECRET:-32_chars_fallback_secret_testing}
     depends_on:
       db:
         condition: service_healthy

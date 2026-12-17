@@ -115,6 +115,11 @@ variable "db_params" {
   description = "Optional parameters used for service instance"
 }
 
+variable "request_file_access_secret" {
+  type        = string
+  description = "HMAC secret shared between PostgREST and Django to sign request_file_access redirects"
+}
+
 variable "snapshot_db_params" {
   type        = string
   description = "Optional parameters used for service instance"

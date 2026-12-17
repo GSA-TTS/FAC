@@ -46,6 +46,8 @@ BASE_DIR = environs.Path(__file__).resolve(strict=True).parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = secret("SECRET_KEY")
+# Shared with PostgREST, used to verify signed redirects to api.views.RequestFileAccessView
+REQUEST_FILE_ACCESS_SECRET = secret("REQUEST_FILE_ACCESS_SECRET")
 
 ALLOWED_HOSTS = env("ALLOWED_HOSTS", "0.0.0.0 127.0.0.1 localhost").split()
 

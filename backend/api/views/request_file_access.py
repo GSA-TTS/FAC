@@ -1,11 +1,12 @@
 from datetime import timedelta
+import hashlib
+import hmac
 import logging
-import os
+import time
 import uuid
 
 from django.conf import settings
 from django.utils import timezone
-import jwt
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -15,49 +16,55 @@ from dissemination.models import OneTimeAccess, TribalApiAccessKeyIds
 logger = logging.getLogger(__name__)
 
 API_KEY_HEADER = "HTTP_X_API_USER_ID"
-KEY_MAX_AGE = timedelta(days=180)
+KEY_MAX_AGE = timedelta(days=180)  # 6 months. Ish.
 
 
 class RequestFileAccessView(APIView):
     """
-    Django port of the PostgREST function formerly known as `api_vX.request_file_access(report_id)`.
+    Django side of the PostgREST function `api_vX.request_file_access(report_id)`.
+    To trust a redirect from that function, it passes a signature that we verify with a shared secret key.
 
-    If the caller's API key (x-api-user-id header) is in TribalApiAccessKeyIds and
+    If the caller's API key user (x-api-user-id header) is in TribalApiAccessKeyIds and
     was added within the last ~6 months, create a OneTimeAccess record and return
-    its UUID. The UUID is redeemed via `OneTimeAccessDownloadView`.
+    its UUID. The UUID is redeemed via `OneTimeAccessDownloadView`. The API key itself was verified in PostgREST.
     """
 
     authentication_classes = []
     permission_classes = []
 
     @staticmethod
-    def _bearer_is_valid(request):
-        """Validate the Bearer JWT against PGRST_JWT_SECRET."""
-        auth = request.META.get("HTTP_AUTHORIZATION", "")
-        parts = auth.split()
-        if len(parts) != 2 or parts[0].lower() != "bearer":
-            return False
-        secret = os.environ.get("PGRST_JWT_SECRET")
-        if not secret:
+    def _signature_is_valid(key_id, report_id, exp, sig):
+        """
+        Verify the HMAC-SHA256 signature created by the PostgREST redirect in
+        `api_v1_1_0.request_file_access()` over "key_id|report_id|exp".
+        """
+        secret = settings.REQUEST_FILE_ACCESS_SECRET
+        if not (secret and key_id and report_id and exp and sig):
             return False
         try:
-            jwt.decode(parts[1], secret, algorithms=["HS256"])
-        except jwt.PyJWTError:
+            if int(exp) < int(time.time()):
+                return False
+        except ValueError:
             return False
-        return True
+        expected = hmac.new(
+            secret.encode(),
+            f"{key_id}|{report_id}|{exp}".encode(),
+            hashlib.sha256,
+        ).hexdigest()
+        return hmac.compare_digest(expected, sig)
 
     def post(self, request):
-        # Local: enforce the Bearer token. Online: auth left blank for now.
-        # api.data.gov creates a JWT after validating the API key I THINK. So, we may be able to use this validation in the cloud environments as well.
-        # if settings.ENVIRONMENT == "LOCAL" and not self._bearer_is_valid(request):
-        if not self._bearer_is_valid(request):
+        # The redirect from the API carries a signed, short-lived query string.
+        params = request.query_params
+        report_id = params.get("report_id")
+        api_key_id = params.get("key_id")
+        if not self._signature_is_valid(
+            api_key_id, report_id, params.get("exp"), params.get("sig")
+        ):
             return Response(
-                {"error": "Invalid or missing Bearer token"},
+                {"error": "Invalid or expired signature"},
                 status=status.HTTP_401_UNAUTHORIZED,
             )
-
-        report_id = request.data.get("report_id")
-        api_key_id = request.META.get(API_KEY_HEADER)
 
         if not report_id or not isinstance(report_id, str):
             return Response(
