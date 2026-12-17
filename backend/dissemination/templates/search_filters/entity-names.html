@@ -1,16 +1,12 @@
 {% comment %} Names {% endcomment %}
-<div class="usa-accordion">
-    <label class="usa-accordion__heading" for="input_entity-names">
-        <button type="button"
-                class="usa-accordion__button"
-                aria-expanded={% if form_user_input.entity_names %}"true"{% else %}"false"{% endif %}
-                aria-controls="entity-names">Names (Entity, Auditee, or Auditor)</button>
-    </label>
-    <div id="entity-names">
-        <div id="entity-names-hint">Separate multiple names by newlines.</div>
-        <textarea class="usa-textarea"
-                  id="input_entity-names"
-                  name="entity_names"
-                  aria-describedby="names-hint">{{form_user_input.entity_names}}</textarea>
-    </div>
+<button type="button"
+        class="usa-accordion__button"
+        aria-expanded={% if form_user_input.entity_names %}"true"{% else %}"false"{% endif %}
+        aria-controls="entity-names">Names (Entity, Auditee, or Auditor)</button>
+<div id="entity-names">
+    <div id="entity_names-hint">Separate multiple names by newlines.</div>
+    <textarea class="usa-textarea"
+                id="entity-names-input"
+                name="entity_names"
+                aria-describedby="entity_names-hint">{{form_user_input.entity_names}}</textarea>
 </div>
