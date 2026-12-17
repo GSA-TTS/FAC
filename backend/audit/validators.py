@@ -738,7 +738,8 @@ def validate_pdf_file_integrity(file):
 
     except ValidationError:
         raise
-    except Exception:
+    except Exception as e:
+        logger.error(e)
         raise ValidationError("We were unable to process the file you uploaded.")
 
 
