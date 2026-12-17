@@ -1,8 +1,11 @@
-import logging
-import uuid as uuid_lib
 from datetime import timedelta
+import logging
+import os
+import uuid
 
+from django.conf import settings
 from django.utils import timezone
+import jwt
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -27,7 +30,32 @@ class RequestFileAccessView(APIView):
     authentication_classes = []
     permission_classes = []
 
+    @staticmethod
+    def _bearer_is_valid(request):
+        """Validate the Bearer JWT against PGRST_JWT_SECRET."""
+        auth = request.META.get("HTTP_AUTHORIZATION", "")
+        parts = auth.split()
+        if len(parts) != 2 or parts[0].lower() != "bearer":
+            return False
+        secret = os.environ.get("PGRST_JWT_SECRET")
+        if not secret:
+            return False
+        try:
+            jwt.decode(parts[1], secret, algorithms=["HS256"])
+        except jwt.PyJWTError:
+            return False
+        return True
+
     def post(self, request):
+        # Local: enforce the Bearer token. Online: auth left blank for now.
+        # api.data.gov creates a JWT after validating the API key I THINK. So, we may be able to use this validation in the cloud environments as well.
+        # if settings.ENVIRONMENT == "LOCAL" and not self._bearer_is_valid(request):
+        if not self._bearer_is_valid(request):
+            return Response(
+                {"error": "Invalid or missing Bearer token"},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
         report_id = request.data.get("report_id")
         api_key_id = request.META.get(API_KEY_HEADER)
 
@@ -45,9 +73,9 @@ class RequestFileAccessView(APIView):
             if api_key_id
             else None
         )
-        # Check if the key is older than 6 months, and therefore expired
+        # Check if the key is missing or too old (expired)
         cutoff = (timezone.now() - KEY_MAX_AGE).date()
-        is_key_expired = key_added < cutoff
+        is_key_expired = key_added is not None and key_added < cutoff
 
         # Err if either the key is not on the list, or if it's expired.
         if key_added is None or is_key_expired:
@@ -57,7 +85,7 @@ class RequestFileAccessView(APIView):
             )
 
         # Equivalent to Postgres' gen_random_uuid()
-        access_uuid = uuid_lib.uuid4()
+        access_uuid = uuid.uuid4()
         OneTimeAccess.objects.create(
             uuid=access_uuid, api_key_id=api_key_id, report_id=report_id
         )
