@@ -13,6 +13,7 @@
 --
 -- To quote the work of Dav Pilkey, "remember this now."
 
+CREATE EXTENSION IF NOT EXISTS pgcrypto;  -- Utilized for `encode()` below
 
 CREATE OR REPLACE FUNCTION api_v1_1_0_functions.get_header(item text) RETURNS text
     AS $get_header$
@@ -81,8 +82,10 @@ $$ LANGUAGE plpgsql STABLE;
 
 
 -- In some environments the DB is a read-replica, so the write logic now lives in the Django view api.views.RequestFileAccessView.
--- Here we just redirect to that view, bringing along the JSON content that's needed for the view.
--- It's safe to remove this function in the future if users move to the Django URL directly.
+-- To avoid shaking up the infra too much or interupting our users, we use a redirect here.
+-- Django needs to be able to trust this redirect. It doesn't validate API keys directly, though it can validate API user tribal access.
+-- To ensure a secure call, we sign a fresh token here and validate it in Django.
+-- It's safe to remove this function in the future if users are moved to the Django URL directly. This will require API key validation in the app.
 CREATE OR REPLACE FUNCTION api_v1_1_0.request_file_access(
     report_id TEXT
 ) RETURNS JSON LANGUAGE plpgsql AS
@@ -90,14 +93,34 @@ $$
 DECLARE
     -- Env var PGRST_APP_SETTINGS_APP_URL
     v_app_url TEXT := current_setting('app.settings.app_url', true);
+    -- Env var PGRST_APP_SETTINGS_REQUEST_FILE_ACCESS_SECRET (shared with Django app)
+    v_secret TEXT := current_setting('app.settings.request_file_access_secret', true);
+    v_key_id TEXT;
+    v_exp BIGINT;
+    v_sig TEXT;
     v_url TEXT;
 BEGIN
     IF v_app_url IS NULL OR v_app_url = '' THEN
         RAISE EXCEPTION 'app.settings.app_url is not configured';
     END IF;
+    IF v_secret IS NULL OR v_secret = '' THEN
+        RAISE EXCEPTION 'app.settings.request_file_access_secret is not configured';
+    END IF;
+
+    -- Sign (key_id, report_id, exp_time) so Django can trust the redirect
+    v_key_id := api_v1_1_0_functions.get_api_key_uuid();
+    v_exp := extract(epoch FROM now())::BIGINT + 60;  -- 60s window
+    v_sig := encode(
+        hmac(v_key_id || '|' || report_id || '|' || v_exp::TEXT, v_secret, 'sha256'),
+        'hex'
+    );
 
     -- This path will have to change if the Django view moves. So it goes when pointing to an outside app.
-    v_url := rtrim(v_app_url, '/') || '/api/request_file_access';
+    v_url := rtrim(v_app_url, '/') || '/api/request_file_access'
+        || '?key_id=' || v_key_id
+        || '&report_id=' || report_id
+        || '&exp=' || v_exp::TEXT
+        || '&sig=' || v_sig;
 
     PERFORM set_config('response.status', '307', true);
     PERFORM set_config(
