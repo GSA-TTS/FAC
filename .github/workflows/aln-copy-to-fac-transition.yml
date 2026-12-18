@@ -79,6 +79,11 @@ jobs:
             mkdir -p "$dest_path"
             cp -f "$src_path"/*.xlsx "$dest_path"/
             echo "Copied $matches .xlsx file(s) from $src_path -> $dest_path"
+
+            if [ -z "$(git -C FAC-transition-site status --porcelain)" ]; then
+              echo "::notice::No changes detected in FAC-transition-site/assets/workbooks; skipping PR creation."
+              exit 0
+            fi
           done
 
       # 5. Open (or update) a PR in FAC-transition-site with the copied changes.
