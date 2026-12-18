@@ -7,11 +7,12 @@
     {% for value, text in form.entity_types.field.choices %}
         <div class="usa-checkbox bg-base-lighter">
             <input class="usa-checkbox__input"
-                    id="entity_types-{{ text }}"
-                    name="entity_types" type="checkbox"
+                    id="entity-types-input-{{ text }}"
+                    name="entity_types"
+                    type="checkbox"
                     value={{ value }}
                     {% if value in form_user_input.entity_types %}checked{% endif %} />
-            <label class="usa-checkbox__label" for="entity_types-{{ text }}">{{ text }}</label>
+            <label class="usa-checkbox__label" for="entity-types-input-{{ text }}">{{ text }}</label>
         </div>
     {% endfor %}
 </div>

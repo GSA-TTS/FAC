@@ -2,16 +2,17 @@
 <button type="button"
         class="usa-accordion__button"
         aria-expanded={% if form_user_input.finding_types %}"true"{% else %}"false"{% endif %}
-        aria-controls="finding_types-accordion">Audit findings</button>
-<div id="finding_types-accordion">
+        aria-controls="finding-types">Audit findings</button>
+<div id="finding-types">
     {% for value, text in form.finding_types.field.choices %}
         <div class="usa-checkbox bg-base-lighter">
             <input class="usa-checkbox__input"
-                    id="finding_types-{{ text }}"
-                    name="finding_types" type="checkbox"
+                    id="finding-types-input-{{ text }}"
+                    name="finding_types"
+                    type="checkbox"
                     value={{ value }}
                     {% if value in form_user_input.finding_types %}checked{% endif %} />
-            <label class="usa-checkbox__label" for="finding_types-{{ text }}">{{ text }}</label>
+            <label class="usa-checkbox__label" for="finding-types-input-{{ text }}">{{ text }}</label>
         </div>
     {% endfor %}
 </div>
