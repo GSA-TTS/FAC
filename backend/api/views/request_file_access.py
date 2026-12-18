@@ -29,7 +29,6 @@ class RequestFileAccessView(APIView):
     its UUID. The UUID is redeemed via `OneTimeAccessDownloadView`. The API key itself was verified in PostgREST.
     """
 
-
     @staticmethod
     def _signature_is_valid(api_user_uuid, report_id, exp, sig):
         """
