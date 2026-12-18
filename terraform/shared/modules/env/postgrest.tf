@@ -52,7 +52,7 @@ resource "cloudfoundry_app" "postgrest" {
     PGRST_DB_ANON_ROLE : "anon"
     PGRST_JWT_SECRET : var.pgrst_jwt_secret
     PGRST_DB_MAX_ROWS : 20000
-    PGRST_APP_SETTINGS_APP_URL : local.app_url
+    PGRST_APP_SETTINGS_APP_URL : "https://" + local.app_url
     PGRST_APP_SETTINGS_REQUEST_FILE_ACCESS_SECRET : var.request_file_access_secret
   }
   service_bindings = [{ service_instance = module.cg-logshipper.syslog_drain_name }]
