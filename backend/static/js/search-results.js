@@ -118,9 +118,9 @@ function resetCheckboxes() {
  */
 function resetCogOver() {
   var default_cog_over_option = document.getElementById(
-    'cog_or_oversight--either'
+    'cog-or-oversight--either'
   );
-  var cog_over_agency_number = document.getElementById('cog-over-number');
+  var cog_over_agency_number = document.getElementById('cog-over-number-input');
   if (default_cog_over_option) {
     default_cog_over_option.selected = true;
     cog_over_agency_number.value = '';
