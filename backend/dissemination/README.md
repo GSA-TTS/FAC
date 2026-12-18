@@ -122,7 +122,7 @@ x-api-key: {{YOUR_API_GOV_KEY}}
   
 - **`x-api-user-id`**: Mandatory in some cases, depending on the API function. Search for the function in the code base to find where to get the correct value for `x-api-user-id`. Check keys like `support_administrative_key_uuids` and `dissemination_tribalapiaccesskeyids` for reference.
 
-- **`accept-profile`**: Specifies the API version/profile. The current default is `api_v1_0_3`. You can check available profiles and deprecated versions in `backend/dissemination/api_versions.py`.
+- **`accept-profile`**: Specifies the API version/profile. The current default is `api_v1_1_0`. You can check available profiles and deprecated versions in `backend/dissemination/api_versions.py`.
 
 - **`x-api-key`**: An API key can be requested by following the steps described [here](https://www.fac.gov/api/).
 
