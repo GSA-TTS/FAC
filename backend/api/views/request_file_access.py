@@ -31,13 +31,13 @@ class RequestFileAccessView(APIView):
 
 
     @staticmethod
-    def _signature_is_valid(key_id, report_id, exp, sig):
+    def _signature_is_valid(api_user_uuid, report_id, exp, sig):
         """
         Verify the HMAC-SHA256 signature created by the PostgREST redirect in
         `api_v1_1_0.request_file_access()` over "key_id|report_id|exp".
         """
         secret = settings.REQUEST_FILE_ACCESS_SECRET
-        if not (secret and key_id and report_id and exp and sig):
+        if not (secret and api_user_uuid and report_id and exp and sig):
             return False
         try:
             if int(exp) < int(time.time()):
@@ -46,7 +46,7 @@ class RequestFileAccessView(APIView):
             return False
         expected = hmac.new(
             secret.encode(),
-            f"{key_id}|{report_id}|{exp}".encode(),
+            f"{api_user_uuid}|{report_id}|{exp}".encode(),
             hashlib.sha256,
         ).hexdigest()
         return hmac.compare_digest(expected, sig)
