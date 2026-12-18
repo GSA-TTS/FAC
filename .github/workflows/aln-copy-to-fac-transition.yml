@@ -87,7 +87,6 @@ jobs:
         uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ secrets.STATIC_SITE_DEPLOY_KEY }}
-          sign-commits: true
           path: FAC-transition-site
           commit-message: "Sync files from FAC PR #${{ github.event.inputs.pr_number }}"
           branch: sync/fac-pr-${{ github.event.inputs.pr_number }}
