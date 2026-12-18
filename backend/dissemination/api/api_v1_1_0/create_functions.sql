@@ -88,7 +88,7 @@ $$ LANGUAGE plpgsql STABLE;
 -- It's safe to remove this function in the future if users are moved to the Django URL directly. This will require API key validation in the app.
 CREATE OR REPLACE FUNCTION api_v1_1_0.request_file_access(
     report_id TEXT
-) RETURNS JSON LANGUAGE plpgsql AS
+) RETURNS JSON LANGUAGE plpgsql STABLE AS
 $$
 DECLARE
     -- Env var PGRST_APP_SETTINGS_APP_URL
