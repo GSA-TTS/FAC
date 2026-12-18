@@ -74,7 +74,9 @@ class RequestFileAccessView(APIView):
 
         # Get the added date of the key from TribalApiAccessKeyIds, if it exists at all
         date_key_added = (
-            TribalApiAccessKeyIds.objects.filter(key_id=api_key_id).values_list("date_added", flat=True).first()
+            TribalApiAccessKeyIds.objects.filter(key_id=api_key_id)
+            .values_list("date_added", flat=True)
+            .first()
             if api_key_id
             else None
         )
