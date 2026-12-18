@@ -39,7 +39,7 @@ urlpatterns = [
     path(
         "api/request_file_access",
         views.RequestFileAccessView.as_view(),
-        name="api-request-file-access",
+        name="RequestFileAccess",
     ),
     path(
         "api/sac/accessandsubmission",

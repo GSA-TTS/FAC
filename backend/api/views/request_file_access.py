@@ -3,11 +3,14 @@ import hashlib
 import hmac
 import logging
 import time
+from typing import List
 import uuid
 
 from django.conf import settings
 from django.utils import timezone
 from rest_framework import status
+from rest_framework.authentication import BaseAuthentication
+from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -28,6 +31,9 @@ class RequestFileAccessView(APIView):
     was added within the last ~6 months, create a OneTimeAccess record and return
     its UUID. The UUID is redeemed via `OneTimeAccessDownloadView`. The API key itself was verified in PostgREST.
     """
+
+    authentication_classes: List[BaseAuthentication] = []
+    permission_classes: List[BasePermission] = []
 
     @staticmethod
     def _signature_is_valid(api_user_uuid, report_id, exp, sig):
