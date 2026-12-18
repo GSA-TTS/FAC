@@ -47,9 +47,9 @@ jobs:
           path: FAC-transition-site
 
 
-      # 4. Copy the specific list of files/folders from FAC into FAC-transition-site.
+      # 4. Copy the XLSX files from FAC into FAC-transition-site.
       #    Edit FILES below — one "source:dest" pair per line, paths relative
-      #    to each repo's root. Source can be a file or a directory.
+      #    to each repo's root.
       - name: Copy files
         run: |
           set -euo pipefail
@@ -65,8 +65,8 @@ jobs:
             src_path="FAC/${src}"
             dest_path="FAC-transition-site/${dest}"
 
-            if [ ! -e "$src_path" ]; then
-              echo "::warning::Source not found, skipping: $src_path"
+            if [ ! -d "$src_path" ]; then
+              echo "::warning::Source directory not found, skipping: $src_path"
               continue
             fi
 
