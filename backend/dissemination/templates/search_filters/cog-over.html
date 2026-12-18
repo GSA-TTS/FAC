@@ -6,21 +6,21 @@
 <div id="cognizant">
     <label class="usa-label" for="options">Select one</label>
     <select class="usa-select" name="cog_or_oversight" id="options">
-        <option id="cog_or_oversight--either" value="either">Either</option>
-        <option id="cog_or_oversight--cog"
+        <option id="cog-or-oversight--either" value="either">Either</option>
+        <option id="cog-or-oversight--cog"
                 value="cog"
                 {% if form_user_input.cog_or_oversight == "cog" %}selected{% endif %}>
             Cognizant
         </option>
-        <option id="cog_or_oversight--oversight"
+        <option id="cog-or-oversight--oversight"
                 value="oversight"
                 {% if form_user_input.cog_or_oversight == "oversight" %}selected{% endif %}>
             Oversight
         </option>
     </select>
-    <label class="usa-label" for="cog-over-number">Federal agency number</label>
+    <label class="usa-label" for="cog-over-number-input">Federal agency number</label>
     <input class="usa-input"
-            id="cog-over-number"
+            id="cog-over-number-input"
             name="cog_over_number"
             value="{{ form_user_input.cog_over_number }}" />
 </div>
