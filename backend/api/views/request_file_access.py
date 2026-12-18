@@ -73,19 +73,17 @@ class RequestFileAccessView(APIView):
             )
 
         # Get the added date of the key from TribalApiAccessKeyIds, if it exists at all
-        key_added = (
-            TribalApiAccessKeyIds.objects.filter(key_id=api_key_id)
-            .values_list("date_added", flat=True)
-            .first()
+        date_key_added = (
+            TribalApiAccessKeyIds.objects.filter(key_id=api_key_id).values_list("date_added", flat=True).first()
             if api_key_id
             else None
         )
         # Check if the key is missing or too old (expired)
         cutoff = (timezone.now() - KEY_MAX_AGE).date()
-        is_key_expired = key_added is not None and key_added < cutoff
+        is_key_expired = date_key_added is not None and date_key_added < cutoff
 
         # Err if either the key is not on the list, or if it's expired.
-        if key_added is None or is_key_expired:
+        if date_key_added is None or is_key_expired:
             return Response(
                 {"error": "Unauthorized access or key older than 6 months"},
                 status=status.HTTP_403_FORBIDDEN,
