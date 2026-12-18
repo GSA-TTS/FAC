@@ -4,18 +4,19 @@ module "production" {
     id   = data.cloudfoundry_space.space.id
     name = "production"
   }
-  new_relic_license_key  = var.new_relic_license_key
-  new_relic_account_id   = var.new_relic_account_id
-  new_relic_api_key      = var.new_relic_api_key
-  pgrst_jwt_secret       = var.pgrst_jwt_secret
-  clamav_instances       = 2
-  clamav_fs_instances    = 1
-  autoscale_instance_min = 2
-  autoscale_instance_max = 4
-  database_plan          = "xlarge-gp-psql-replica"
-  metabase_database_plan = "large-gp-psql-redundant"
-  snapshot_database_plan = "xlarge-gp-psql"
-  postgrest_instances    = 2
+  new_relic_license_key      = var.new_relic_license_key
+  new_relic_account_id       = var.new_relic_account_id
+  new_relic_api_key          = var.new_relic_api_key
+  pgrst_jwt_secret           = var.pgrst_jwt_secret
+  request_file_access_secret = var.request_file_access_secret
+  clamav_instances           = 2
+  clamav_fs_instances        = 1
+  autoscale_instance_min     = 2
+  autoscale_instance_max     = 4
+  database_plan              = "xlarge-gp-psql-replica"
+  metabase_database_plan     = "large-gp-psql-redundant"
+  snapshot_database_plan     = "xlarge-gp-psql"
+  postgrest_instances        = 2
   db_params = jsonencode(
     {
       "storage" : 200,
