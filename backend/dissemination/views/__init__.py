@@ -7,7 +7,6 @@ from dissemination.views.download import (
     MultipleSummaryReportDownloadView,
     FindingsSummaryReportDownloadView,
 )
-from dissemination.views.analytics import AnalyticsView
 from dissemination.views.search import Search
 from dissemination.views.summary import AuditSummaryView
 
@@ -21,5 +20,4 @@ views_list = [
     FindingsSummaryReportDownloadView,
     Search,
     AuditSummaryView,
-    AnalyticsView,
 ]

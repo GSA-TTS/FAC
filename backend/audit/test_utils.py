@@ -36,3 +36,13 @@ class TestRemoveExtraFields(SimpleTestCase):
     def test_remove_audit_period_other_months_when_not_other(self):
         result = Util.remove_extra_fields(self.data)
         self.assertNotIn("audit_period_other_months", result)
+
+    def test_preserve_other_audit_period_months(self):
+        self.data["audit_period_covered"] = "other"
+        self.data["audit_period_other_months"] = "9"
+        result = Util.remove_extra_fields(self.data)
+        self.assertEqual(result["audit_period_other_months"], "9")
+        self.assertEqual(result["auditor_city"], "Anytown")
+
+    def test_missing_optional_fields_are_safe_to_remove(self):
+        self.assertEqual(Util.remove_extra_fields({}), {})

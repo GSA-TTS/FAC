@@ -31,9 +31,6 @@ def resubmission_status_presentation(value=""):
                 "friendly_name": "MOST RECENT",
                 "tag_color": "bg-green",  # bg-success-dark
             }
-        case RESUBMISSION_STATUS.ORIGINAL:
-            # No tag on originals
-            return {}
         case _:
             # Base case or improper input, no tag
             return {}
