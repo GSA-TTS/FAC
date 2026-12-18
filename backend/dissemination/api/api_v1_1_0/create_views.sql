@@ -130,13 +130,19 @@ create view api_v1_1_0.corrective_action_plans as
         ct.planned_action
     from
         dissemination_CAPText ct,
-        dissemination_General gen
+        dissemination_General gen,
+        -- Just check once and keep the value
+        (select api_v1_1_0_functions.has_tribal_data_access() as has_access) acc
     where
         ct.report_id = gen.report_id
         and
-        api_v1_1_0_functions.is_public_audit_or_authorized_user(gen.is_public)
+        (gen.is_public = true or acc.has_access)
         and
-        api_v1_1_0_functions.is_most_recent_audit_or_authorized_user(gen.resubmission_status)
+        (
+            gen.resubmission_status is null
+            or gen.resubmission_status = 'most_recent'
+            or acc.has_access
+        )
     order by ct.id
 ;
 

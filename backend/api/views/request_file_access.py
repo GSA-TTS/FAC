@@ -39,7 +39,7 @@ class RequestFileAccessView(APIView):
     def _signature_is_valid(api_user_uuid, report_id, exp, sig):
         """
         Verify the HMAC-SHA256 signature created by the PostgREST redirect in
-        `api_v1_1_0.request_file_access()` over "key_id|report_id|exp".
+        `api_vX.request_file_access()` over "key_id|report_id|exp".
         """
         secret = settings.REQUEST_FILE_ACCESS_SECRET
         if not (secret and api_user_uuid and report_id and exp and sig):
