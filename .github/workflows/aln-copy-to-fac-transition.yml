@@ -1,4 +1,4 @@
-name: Sync updated workbook files to FAC-transition-site
+name: Sync updated aln workbook files to FAC-transition-site
 
 # Manually triggered. Run this from the Actions tab (or `gh workflow run`) and
 # supply the PR number you want to sync from FAC.
