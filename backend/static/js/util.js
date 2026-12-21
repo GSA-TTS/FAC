@@ -16,7 +16,7 @@ function disableSubmitAfterClick() {
       button.disabled = true;
       button.textContent = 'Submitting...';
       if (loader) {
-        loader.hidden = false;
+        loader.style.display = "flex";
       }
       form.submit();
     });
