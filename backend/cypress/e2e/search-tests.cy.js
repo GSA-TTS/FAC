@@ -40,7 +40,7 @@ describe('Test Basic Search Fields', () => {
 
   it('Tests UEI or EIN Field ', () => {
     const ueiOrEinValue = searchData.ueiOrein;
-    search.elements.ueiAndEinField().clear().type(ueiOrEinValue)
+    search.elements.ueisAndEinsField().clear().type(ueiOrEinValue)
       .should('have.value', ueiOrEinValue);
   });
 
@@ -101,7 +101,7 @@ describe('Test Advance Search Fields', () => {
 
   it('Tests UEI or EIN Field ', () => {
     const ueiOrEinValue = searchData.ueiOrein;
-    search.elements.ueiAndEinField().clear().type(ueiOrEinValue)
+    search.elements.ueisAndEinsField().clear().type(ueiOrEinValue)
       .should('have.value', ueiOrEinValue);
   });
 
@@ -209,7 +209,7 @@ describe('Test search and return results', () => {
       .should('be.checked')
       .and('have.value', searchData.yearsToCheck[0]);
 
-    search.elements.ueiAndEinField().clear().type(searchData.ueiOrein)
+    search.elements.ueisAndEinsField().clear().type(searchData.ueiOrein)
       .should('have.value', searchData.ueiOrein);
 
     search.elements.entityNameAccordionBtn().contains('Names (Entity, Auditee, or Auditor)').click();
@@ -263,7 +263,7 @@ describe('Test Reset Search Button', () => {
       .should('be.checked')
       .and('have.value', searchData.yearsToCheck[0]);
 
-    search.elements.ueiAndEinField().clear().type(searchData.ueiOrein)
+    search.elements.ueisAndEinsField().clear().type(searchData.ueiOrein)
       .should('have.value', searchData.ueiOrein);
 
     search.elements.entityNameAccordionBtn().contains('Names (Entity, Auditee, or Auditor)').click();
@@ -290,14 +290,10 @@ describe('Test Reset Search Button', () => {
     search.clickResetButton();
 
     search.elements.yearCheckboxById(searchData.yearsToCheck[1]).should('not.be.checked');
-    search.elements.ueiAndEinField().should('have.value', '');
+    search.elements.ueisAndEinsField().should('have.value', '');
     search.elements.entityNameField().should('have.value', '');
     search.elements.startDateField().should('have.value', '');
     search.elements.endDateField().should('have.value', '');
     search.elements.reportIdField().should('have.value', '');
   });
 });
-
-
-
-
