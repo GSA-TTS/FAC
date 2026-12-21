@@ -1,4 +1,6 @@
-from django.test import TestCase
+from types import SimpleNamespace
+
+from django.test import SimpleTestCase, TestCase
 from model_bakery import baker
 
 from dissemination.models import General
@@ -118,3 +120,43 @@ class ResubmissionTagTests(TestCase):
         self.assertEqual(
             rows[2].resubmission_tag, f"V2 ({RESUBMISSION_TAGS.MOST_RECENT})"
         )
+
+
+class ResubmissionTagEdgeCaseTests(SimpleTestCase):
+    def test_missing_and_invalid_versions_are_treated_as_zero(self):
+        for attributes in (
+            {},
+            {"resubmission_version": None},
+            {"resubmission_version": "not a number"},
+        ):
+            with self.subTest(attributes=attributes):
+                row = SimpleNamespace(
+                    resubmission_status=RESUBMISSION_STATUS.MOST_RECENT, **attributes
+                )
+                add_resub_tag_data([row])
+                self.assertIsNone(row.resubmission_tag)
+                self.assertIsNone(row.tag_color)
+
+    def test_string_version_and_unknown_status(self):
+        rows = [
+            SimpleNamespace(
+                resubmission_version="2",
+                resubmission_status=RESUBMISSION_STATUS.MOST_RECENT,
+            ),
+            SimpleNamespace(
+                resubmission_version=1,
+                resubmission_status=RESUBMISSION_STATUS.DEPRECATED,
+            ),
+            SimpleNamespace(resubmission_version=2),
+        ]
+        add_resub_tag_data(rows)
+        self.assertEqual(
+            (rows[0].resubmission_tag, rows[0].tag_color),
+            ("V2 (MOST RECENT)", "bg-green"),
+        )
+        self.assertEqual(
+            (rows[1].resubmission_tag, rows[1].tag_color),
+            ("V1 (RESUBMITTED)", "bg-red"),
+        )
+        self.assertIsNone(rows[2].resubmission_tag)
+        self.assertIsNone(rows[2].tag_color)
