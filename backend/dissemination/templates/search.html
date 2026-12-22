@@ -24,6 +24,7 @@
                     <div class="usa-accordion usa-accordion--multiselectable"
                          data-allow-multiple>
                         {% comment %} Advanced search contains filters the cross-reference tables (Unified table). {% endcomment %}
+                        {% include "search_filters/favorite-searches.html" %}
                         {% include "search_filters/audit-years.html" %}
                         {% include "search_filters/ueis-and-eins.html" %}
                         {% include "search_filters/alns.html" %}
@@ -123,6 +124,18 @@
                                     </svg>
                                     <p class="margin-0">Download findings</p>
                                 </button>
+                            {% endif %}
+                            {% if results %}
+                                <button class="usa-button"
+                                        aria-controls="modal-favorite-search"
+                                        data-open-modal
+                                        title="Favorite this search">
+                                    <svg class="usa-icon usa-icon--size-3 text-red" aria-hidden="true" focusable="false" role="img">
+                                        {% uswds_sprite "favorite" %}
+                                    </svg>
+                                    Favorite this search
+                                </button>
+                                {% include "modal-favorite-search.html" %}
                             {% endif %}
                         </div>
                     </div>
