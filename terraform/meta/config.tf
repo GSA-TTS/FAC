@@ -21,6 +21,7 @@ locals {
     var.cf_user,
 
     "daryll.pierre@gsa.gov",
+    "yukui.mcdonald@gsa.gov",
     "james.person@gsa.gov",
     "philip.dominguez@gsa.gov",
     "ranye.mclendon@gsa.gov"
@@ -35,6 +36,7 @@ locals {
     # https://github.com/orgs/GSA-TTS/teams/fac-admins/members
     # TODO: Automate updates via GitHub's GraphQL API
     "daryll.pierre@gsa.gov",
+    "yukui.mcdonald@gsa.gov",
     "james.person@gsa.gov",
     "philip.dominguez@gsa.gov"
   ]
