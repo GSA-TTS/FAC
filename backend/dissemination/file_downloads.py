@@ -75,16 +75,16 @@ def file_exists(filename, show_warning=True):
     # this client uses the internal endpoint url because we're making a request to S3 from within the app
     s3_client = boto3_client(
         service_name="s3",
-        region_name=settings.AWS_S3_PRIVATE_REGION_NAME,
-        aws_access_key_id=settings.AWS_PRIVATE_ACCESS_KEY_ID,
-        aws_secret_access_key=settings.AWS_PRIVATE_SECRET_ACCESS_KEY,
-        endpoint_url=settings.AWS_S3_PRIVATE_INTERNAL_ENDPOINT,
+        region_name=settings.AWS_PRIVATE_READ_REGION_NAME,
+        aws_access_key_id=settings.AWS_PRIVATE_READ_ACCESS_KEY_ID,
+        aws_secret_access_key=settings.AWS_PRIVATE_READ_SECRET_ACCESS_KEY,
+        endpoint_url=settings.AWS_PRIVATE_READ_INTERNAL_ENDPOINT,
         config=Config(signature_version="s3v4"),
     )
 
     try:
         s3_client.head_object(
-            Bucket=settings.AWS_PRIVATE_STORAGE_BUCKET_NAME,
+            Bucket=settings.AWS_PRIVATE_READ_STORAGE_BUCKET_NAME,
             Key=filename,
         )
 
@@ -100,10 +100,10 @@ def get_download_url(filename):
         # this client uses the external endpoint url because we're generating a request URL that is eventually triggered from outside the app
         s3_client = boto3_client(
             service_name="s3",
-            region_name=settings.AWS_S3_PRIVATE_REGION_NAME,
-            aws_access_key_id=settings.AWS_PRIVATE_ACCESS_KEY_ID,
-            aws_secret_access_key=settings.AWS_PRIVATE_SECRET_ACCESS_KEY,
-            endpoint_url=settings.AWS_S3_PRIVATE_EXTERNAL_ENDPOINT,
+            region_name=settings.AWS_PRIVATE_READ_REGION_NAME,
+            aws_access_key_id=settings.AWS_PRIVATE_READ_ACCESS_KEY_ID,
+            aws_secret_access_key=settings.AWS_PRIVATE_READ_SECRET_ACCESS_KEY,
+            endpoint_url=settings.AWS_PRIVATE_READ_EXTERNAL_ENDPOINT,
             config=Config(signature_version="s3v4"),
         )
 
@@ -113,7 +113,7 @@ def get_download_url(filename):
             response = s3_client.generate_presigned_url(
                 ClientMethod="get_object",
                 Params={
-                    "Bucket": settings.AWS_PRIVATE_STORAGE_BUCKET_NAME,
+                    "Bucket": settings.AWS_PRIVATE_READ_STORAGE_BUCKET_NAME,
                     "Key": filename,
                     "ResponseContentDisposition": f"attachment;filename={nicer_filename}",
                 },
