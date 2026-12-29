@@ -4,10 +4,11 @@ module "staging" {
     id   = data.cloudfoundry_space.space.id
     name = "staging"
   }
-  new_relic_license_key = var.new_relic_license_key
-  new_relic_account_id  = var.new_relic_account_id
-  new_relic_api_key     = var.new_relic_api_key
-  pgrst_jwt_secret      = var.pgrst_jwt_secret
+  new_relic_license_key      = var.new_relic_license_key
+  new_relic_account_id       = var.new_relic_account_id
+  new_relic_api_key          = var.new_relic_api_key
+  pgrst_jwt_secret           = var.pgrst_jwt_secret
+  request_file_access_secret = var.request_file_access_secret
 
   database_plan          = "medium-gp-psql"
   snapshot_database_plan = "medium-gp-psql"

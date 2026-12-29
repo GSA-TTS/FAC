@@ -23,6 +23,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+    # Enable to see INFO logs in Docker. Also try "debug". Spammy.
+    # command: ["postgres", "-c", "log_min_messages=info"]
 
   db2:
     image: "postgres:15"
@@ -70,6 +72,7 @@ services:
       AV_SCAN_URL: http://clamav-rest:${CLAMAV_PORT:-9000}/v2/scan
       DISABLE_AUTH: ${DISABLE_AUTH:-False}
       PGRST_JWT_SECRET: ${PGRST_JWT_SECRET:-32_chars_fallback_secret_testing}
+      REQUEST_FILE_ACCESS_SECRET: ${REQUEST_FILE_ACCESS_SECRET:-32_chars_fallback_secret_testing}
       ENABLE_DEBUG_TOOLBAR: false
     healthcheck:
       test: curl --fail -I http://localhost:8000/ || exit 1
@@ -131,10 +134,13 @@ services:
       PGRST_OPENAPI_SERVER_PROXY_URI: http://127.0.0.1:3000
       PGRST_DB_ANON_ROLE: anon
       # See https://postgrest.org/en/stable/references/api/schemas.html#multiple-schemas for multiple schemas
-      PGRST_DB_SCHEMAS: "api_v1_1_0, api_v1_2_0, api_v1_3_1, admin_api_v1_1_0"
+      PGRST_DB_SCHEMAS: "api_v1_1_0, api_v1_2_0, api_v1_3_1, api_v1_3_2, admin_api_v1_1_0"
       PGRST_JWT_SECRET: ${PGRST_JWT_SECRET:-32_chars_fallback_secret_testing} # Fallback value for testing environments
       # Enable this to inspect the DB plans for queries via EXPLAIN
       PGRST_DB_PLAN_ENABLED: ${PGRST_DB_PLAN_ENABLED:-false}
+      # These become current_setting('app.settings.{snake_case_variable}')
+      PGRST_APP_SETTINGS_APP_URL: http://localhost:8000/
+      PGRST_APP_SETTINGS_REQUEST_FILE_ACCESS_SECRET: ${REQUEST_FILE_ACCESS_SECRET:-32_chars_fallback_secret_testing}
     depends_on:
       db:
         condition: service_healthy

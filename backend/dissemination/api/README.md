@@ -12,9 +12,11 @@ api_v1_1_0 is the default. The views match up with our dissemination tables.
 
 api_v1_2_0 relies on the `audit` tables, rather than the `dissemination` ones. The results it provides are the same, but the views are generated differently due to the data source, and it is somewhat more performant.
 
-api v1_3_0 includes the `dissemination_unified` view.
+api_v1_3_0 includes the `dissemination_unified` view.
 
-api v1_3_1 adds resubmission_requester, audit_opinion_changes, resubmission_type, and resubmission_justification columns to the `dissemination_resubmission` view.
+api_v1_3_1 adds resubmission_requester, audit_opinion_changes, resubmission_type, and resubmission_justification columns to the `dissemination_resubmission` view.
+
+api_v1_3_2 reworks the request_file_access() function to work in environments with a read-only DB connection.
 
 ## Comparing Results Between Versions
 
