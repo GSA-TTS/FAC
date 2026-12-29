@@ -285,6 +285,12 @@ if ENVIRONMENT not in ["SANDBOX", "DEVELOPMENT", "PREVIEW", "STAGING", "PRODUCTI
     # when running locally, the internal endpoint (docker network) is different from the external endpoint (host network)
     AWS_S3_PRIVATE_INTERNAL_ENDPOINT = AWS_S3_ENDPOINT_URL
     AWS_S3_PRIVATE_EXTERNAL_ENDPOINT = "http://localhost:9001"
+    AWS_PRIVATE_READ_ACCESS_KEY_ID = AWS_PRIVATE_ACCESS_KEY_ID
+    AWS_PRIVATE_READ_SECRET_ACCESS_KEY = AWS_PRIVATE_SECRET_ACCESS_KEY
+    AWS_PRIVATE_READ_STORAGE_BUCKET_NAME = AWS_PRIVATE_STORAGE_BUCKET_NAME
+    AWS_PRIVATE_READ_REGION_NAME = AWS_S3_PRIVATE_REGION_NAME
+    AWS_PRIVATE_READ_INTERNAL_ENDPOINT = AWS_S3_PRIVATE_INTERNAL_ENDPOINT
+    AWS_PRIVATE_READ_EXTERNAL_ENDPOINT = AWS_S3_PRIVATE_EXTERNAL_ENDPOINT
 
     DISABLE_AUTH = env.bool("DISABLE_AUTH", default=False)
 
@@ -307,6 +313,13 @@ else:
 
     DB_URL = get_db_url_from_vcap_services(vcap)
     DATABASES = {"default": dj_database_url.parse(DB_URL)}
+
+    AWS_PRIVATE_READ_ACCESS_KEY_ID = None
+    AWS_PRIVATE_READ_SECRET_ACCESS_KEY = None
+    AWS_PRIVATE_READ_STORAGE_BUCKET_NAME = None
+    AWS_PRIVATE_READ_REGION_NAME = None
+    AWS_PRIVATE_READ_INTERNAL_ENDPOINT = None
+    AWS_PRIVATE_READ_EXTERNAL_ENDPOINT = None
 
     for service in vcap["s3"]:
         if service["instance_name"] == "fac-public-s3":
@@ -337,28 +350,37 @@ else:
             # Private AWS S3 bucket for the app's Excel (or other file) uploads
             s3_creds = service["credentials"]
 
-            AWS_PRIVATE_ACCESS_KEY_ID = s3_creds["access_key_id"]
-            AWS_PRIVATE_SECRET_ACCESS_KEY = s3_creds["secret_access_key"]
-            AWS_PRIVATE_STORAGE_BUCKET_NAME = s3_creds["bucket"]
+            if s3_creds.get("read_only") is True:
+                AWS_PRIVATE_READ_ACCESS_KEY_ID = s3_creds["access_key_id"]
+                AWS_PRIVATE_READ_SECRET_ACCESS_KEY = s3_creds["secret_access_key"]
+                AWS_PRIVATE_READ_STORAGE_BUCKET_NAME = s3_creds["bucket"]
+                AWS_PRIVATE_READ_REGION_NAME = s3_creds["region"]
+                read_endpoint = f"https://{s3_creds['endpoint']}"
+                AWS_PRIVATE_READ_INTERNAL_ENDPOINT = read_endpoint
+                AWS_PRIVATE_READ_EXTERNAL_ENDPOINT = read_endpoint
+            else:
+                AWS_PRIVATE_ACCESS_KEY_ID = s3_creds["access_key_id"]
+                AWS_PRIVATE_SECRET_ACCESS_KEY = s3_creds["secret_access_key"]
+                AWS_PRIVATE_STORAGE_BUCKET_NAME = s3_creds["bucket"]
 
-            AWS_S3_PRIVATE_REGION_NAME = s3_creds["region"]
-            AWS_S3_PRIVATE_CUSTOM_DOMAIN = f"{AWS_PRIVATE_STORAGE_BUCKET_NAME}.s3-{AWS_S3_PRIVATE_REGION_NAME}.amazonaws.com"
-            AWS_S3_PRIVATE_OBJECT_PARAMETERS = {"CacheControl": "max-age=86400"}
+                AWS_S3_PRIVATE_REGION_NAME = s3_creds["region"]
+                AWS_S3_PRIVATE_CUSTOM_DOMAIN = f"{AWS_PRIVATE_STORAGE_BUCKET_NAME}.s3-{AWS_S3_PRIVATE_REGION_NAME}.amazonaws.com"
+                AWS_S3_PRIVATE_OBJECT_PARAMETERS = {"CacheControl": "max-age=86400"}
 
-            AWS_S3_PRIVATE_ENDPOINT = s3_creds["endpoint"]
-            AWS_S3_ENDPOINT_URL = f"https://{AWS_S3_PRIVATE_ENDPOINT}"
+                AWS_S3_PRIVATE_ENDPOINT = s3_creds["endpoint"]
+                AWS_S3_ENDPOINT_URL = f"https://{AWS_S3_PRIVATE_ENDPOINT}"
 
-            # in deployed environments, the internal & external endpoint URLs are the same
-            AWS_S3_PRIVATE_INTERNAL_ENDPOINT = AWS_S3_ENDPOINT_URL
-            AWS_S3_PRIVATE_EXTERNAL_ENDPOINT = AWS_S3_ENDPOINT_URL
+                # in deployed environments, the internal & external endpoint URLs are the same
+                AWS_S3_PRIVATE_INTERNAL_ENDPOINT = AWS_S3_ENDPOINT_URL
+                AWS_S3_PRIVATE_EXTERNAL_ENDPOINT = AWS_S3_ENDPOINT_URL
 
-            AWS_PRIVATE_LOCATION = "static"
-            AWS_PRIVATE_DEFAULT_ACL = "private"
-            # If wrong, https://docs.aws.amazon.com/AmazonS3/latest/userguide/acl-overview.html#canned-acl
+                AWS_PRIVATE_LOCATION = "static"
+                AWS_PRIVATE_DEFAULT_ACL = "private"
+                # If wrong, https://docs.aws.amazon.com/AmazonS3/latest/userguide/acl-overview.html#canned-acl
 
-            MEDIA_URL = (
-                f"https://{AWS_S3_PRIVATE_CUSTOM_DOMAIN}/{AWS_PRIVATE_LOCATION}/"
-            )
+                MEDIA_URL = (
+                    f"https://{AWS_S3_PRIVATE_CUSTOM_DOMAIN}/{AWS_PRIVATE_LOCATION}/"
+                )
 
         elif service["instance_name"] == "backups":
             # Backups AWS S3 bucket for the app's backup files
@@ -371,6 +393,17 @@ else:
             AWS_S3_BACKUPS_ENDPOINT = s3_creds["endpoint"]
             AWS_S3_BACKUPS_ENDPOINT_URL = f"https://{AWS_S3_BACKUPS_ENDPOINT}"
             AWS_PRIVATE_DEFAULT_ACL = "private"
+
+    # Keep downloads running during rollout if only the existing writable
+    # binding is available. Remove this fallback after every environment has
+    # a read_only binding.
+    if AWS_PRIVATE_READ_ACCESS_KEY_ID is None:
+        AWS_PRIVATE_READ_ACCESS_KEY_ID = AWS_PRIVATE_ACCESS_KEY_ID
+        AWS_PRIVATE_READ_SECRET_ACCESS_KEY = AWS_PRIVATE_SECRET_ACCESS_KEY
+        AWS_PRIVATE_READ_STORAGE_BUCKET_NAME = AWS_PRIVATE_STORAGE_BUCKET_NAME
+        AWS_PRIVATE_READ_REGION_NAME = AWS_S3_PRIVATE_REGION_NAME
+        AWS_PRIVATE_READ_INTERNAL_ENDPOINT = AWS_S3_PRIVATE_INTERNAL_ENDPOINT
+        AWS_PRIVATE_READ_EXTERNAL_ENDPOINT = AWS_S3_PRIVATE_EXTERNAL_ENDPOINT
 
     # secure headers
     MIDDLEWARE.append("csp.middleware.CSPMiddleware")
