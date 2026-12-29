@@ -1,0 +1,42 @@
+{% load sprite_helper %}
+{% load static %}
+
+<div class="usa-modal usa-modal--md flex-justify-start"
+        id="modal-favorite-search"
+        aria-labelledby="modal-favorite-search-heading"
+        aria-describedby="modal-favorite-search-description">
+    <div class="usa-modal__content">
+        <div class="padding-x-6 padding-bottom-4">
+            <h2 class="usa-modal__heading margin-bottom-1" id="modal-favorite-search-heading">
+                Confirm favorite search
+            </h2>
+            <div id="modal-save-search-description">
+                <p>Provide a name to add this search to your favorites.</p>
+            </div>
+            <form
+                id="favorite-search-form"
+                class="usa-form usa-form--large"
+                method="post"
+                action="{% url 'dissemination:Search' %}"
+            >
+                {% csrf_token %}
+                <input class="usa-input"
+                    id="favorite-search-name"
+                    name="search-name"
+                    required
+                    data-validate-not-null=""/>
+                <button class="usa-button" id="favorite-search-button">Favorite this search</button>
+                <a class="usa-button usa-button--outline margin-left-2" id="cancel-favorite-search" aria-label="Close this window" data-close-modal>Cancel</a>
+            </form>
+        </div>
+        <button class="usa-button usa-modal__close"
+                aria-label="Close this window"
+                data-close-modal>
+            <svg class="usa-icon" aria-hidden="true" focusable="false" role="img">
+                {% uswds_sprite "close" %}
+            </svg>
+        </button>
+    </div>
+</div>
+
+<script src="{% static 'compiled/js/favorite-search.js' %}"></script>

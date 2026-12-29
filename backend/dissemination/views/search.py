@@ -159,6 +159,10 @@ class Search(View):
         logger.info(f"Total time between post and render {total_time_ms}ms")
         return render(request, "search.html", context | {"total_time_s": total_time_s})
 
+    @newrelic_timing_metric("search-favorite")
+    def post(self, request, *args, **kwargs):
+        logger.info("favoriting")
+
     def _clean_query_string(self, request):
         """
         Removes empty parameters from the given request URL
