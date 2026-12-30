@@ -37,11 +37,11 @@ export ROOT="/tmp/csv"
 
 if [[ "$ENV" = "LOCAL" ]]; then
   echo "WE ARE LOCAL"
-  export AWS_ACCESS_KEY_ID="minioadmin"
-  export AWS_SECRET_ACCESS_KEY="minioadmin"
+  export AWS_ACCESS_KEY_ID="localdevkey"
+  export AWS_SECRET_ACCESS_KEY="localdevsecret"
   export BUCKET="gsa-fac-private-s3"
-  export REGION="usa-east-1"
-  export AWS_ENDPOINT="http://minio:9000"
+  export AWS_DEFAULT_REGION="us-east-1"
+  export AWS_ENDPOINT="http://rustfs:9000"
   export AWSCLI="${AWSCLI} --endpoint-url ${AWS_ENDPOINT}"
   export DAS_DB_HOST="db"
   export DAS_DB_USER="postgres"
@@ -126,13 +126,24 @@ download_date_range_csv () {
   local endpoint=$1
   local start_date=$2
   local end_date=$3
+  local type=$4
 
   local query="\COPY "
   query+="( SELECT * FROM ${API_VERSION}.${endpoint} "
   query+="  WHERE report_id in ( "
   query+="    SELECT report_id from ${API_VERSION}.general "
-  query+="    WHERE fac_accepted_date >= '${start_date}' "
-  query+="    AND fac_accepted_date <= '${end_date}' "
+
+  if [[ "$type" == "ffy" ]]; then
+    query+="    WHERE fac_accepted_date >= '${start_date}' "
+    query+="    AND fac_accepted_date <= '${end_date}' "
+  elif [[ "$type" == "ay" ]]; then
+    query+="    WHERE audit_year >= '${start_date}' "
+    query+="    AND audit_year <= '${end_date}' "
+  else
+    echo "INVALID CSV TYPE $type PROVIDED; EXITING"
+    exit -1
+  fi
+
   query+=")) "
   query+="TO '${ROOT}/${endpoint}.csv' "
   query+="WITH (FORMAT CSV, HEADER, DELIMITER ',');"
@@ -163,7 +174,7 @@ copy_to_s3() {
 
   if [[ "$ENV" = "LOCAL" ]]; then
     # Use the low-level API to avoid multipart.
-    # (Minio does not like the multipart.)
+    # (Keep local object uploads compatible with RustFS.)
     cmd=$(echo ${AWSCLI} s3api put-object --bucket ${BUCKET} --key "${path_in_s3}" --body "${ROOT}/${endpoint}.csv")
     echo $cmd
     eval $cmd
@@ -211,7 +222,7 @@ for endpoint in ${endpoints[@]}; do
     start_date="${year}-10-01"
     next_year=$(($year+1))
     end_date="${next_year}-09-30"
-    download_date_range_csv ${endpoint} ${start_date} ${end_date}
+    download_date_range_csv ${endpoint} ${start_date} ${end_date} "ffy"
     copy_to_s3 ${endpoint} "public-data/gsa/federal-fiscal-year/${next_year}-ffy-${endpoint}.csv"
     rm -f "${ROOT}/${endpoint}.csv"
   done
@@ -223,9 +234,9 @@ done
 for endpoint in ${endpoints[@]}; do
   for year in $(seq 2015 `date -d "+2 year" +'%Y'`); do
     # Download the endpoint from Postgres as a CSV.
-    start_date="${year}-01-01"
-    end_date="${year}-12-31"
-    download_date_range_csv ${endpoint} ${start_date} ${end_date}
+    start_date="${year}"
+    end_date="${year}"
+    download_date_range_csv ${endpoint} ${start_date} ${end_date} "ay"
     copy_to_s3 ${endpoint} "public-data/gsa/audit-year/${year}-ay-${endpoint}.csv"
     rm -f "${ROOT}/${endpoint}.csv"
   done
